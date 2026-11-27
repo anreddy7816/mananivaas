@@ -3,8 +3,9 @@
 Financial-first apartment management SaaS for small Indian housing societies (English + Telugu).
 Working name, not trademark-cleared. Specification: `Apartment_SaaS_Claude_Code_Spec.md`.
 
-**Status:** milestones M0 (foundation) and M1 (identity, tenant isolation, roles, onboarding/import)
-are implemented and tested. Billing, payments, expenses and statements (M2–M4) are **not built yet**.
+**Status:** milestones M0 (foundation), M1 (identity, tenant isolation, roles, onboarding/import) and
+M2 (billing rules, invoices, dues, manual payments, allocations, bank/cash accounts, append-only cashbook,
+dashboard) are implemented and tested. Online payments/receipts (M3) and expenses/statements (M4) are **not built yet**.
 See `IMPLEMENTATION_STATUS.md`. No real payment provider is integrated; none will be without owner approval.
 
 ## Layout
@@ -34,6 +35,8 @@ docker compose up --build
 * Fictional demo logins (dev only, password `Demo@12345` unless `DEMO_PASSWORD` is set):
   `admin@greenview.test` (admin, 50 flats), `treasurer@greenview.test`, `resident01@greenview.test` … `resident50@greenview.test`,
   `admin@lakeside.test` (second society, for isolation checks), `platform@myapartment.test` (platform super admin).
+  Green View also gets fictional M2 data: two months of ₹2,500 invoices, confirmed and pending payments, bank/cash accounts.
+  The seed runs only on an empty database, so recreate an older dev DB to see it.
 
 > Compose has not been executed on the authoring machine (Docker was unavailable there). The backend
 > and frontend were run natively as below.
