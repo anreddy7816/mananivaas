@@ -1,0 +1,37 @@
+# CLAUDE.md
+
+Spec: `Apartment_SaaS_Claude_Code_Spec.md` (source of truth). Plan: `docs/IMPLEMENTATION_PLAN.md`. ADRs: `docs/adr/`.
+Progress checklist: `IMPLEMENTATION_STATUS.md` — update it when a milestone item changes.
+
+## Commands
+
+```bash
+# backend (JDK >= 21; on this machine: export JAVA_HOME="/c/Program Files/Java/jdk-22")
+cd backend && ./mvnw verify                      # unit + integration (Testcontainers)
+TEST_DATABASE_URL=jdbc:postgresql://localhost:5433/myapartment_test TEST_DATABASE_USERNAME=postgres ./mvnw verify  # local PG, wiped
+SPRING_PROFILES_ACTIVE=dev DATABASE_URL=... ./mvnw spring-boot:run
+
+# frontend
+cd frontend && npm run typecheck && npm test && npm run build
+npm run e2e                                       # needs backend on :8080 with dev seed
+```
+
+## Invariants (do not break)
+
+* **Tenant isolation**: tenant entities extend `TenantEntity`; their repositories extend `TenantRepository`
+  (never `JpaRepository`/`CrudRepository`) and only expose `...ByApartmentIdAnd...` finders. `SchemaIT` enforces this.
+  Child tables use composite FKs `(apartment_id, parent_id)`.
+* Every tenant endpoint lives under `/api/v1/apartments/{apartmentId}` and calls `TenantAccess.require(apartmentId, Permission.X)`.
+  Foreign/unknown tenant or object → 404; known member lacking permission → 403. Roles are read from the DB per request.
+* Role matrix lives only in `Permission` (documented in `docs/role-matrix.md`).
+* Money: `BigDecimal` / `NUMERIC(19,2)`, INR, `HALF_UP`; serialized as JSON **strings**. Never float/double. Frontend never does arithmetic on money.
+* Financial and role changes are audited in the same transaction (`AuditService`, MANDATORY propagation).
+* Side effects (email) only after commit (`AfterCommit`). Never log tokens, passwords, PII or bank details.
+* Errors: RFC 9457 problem details with stable `code`, `errors[]`, `correlationId`; no stack traces.
+* Admin-supplied identifiers are never attached to an existing user (account-takeover guard in `UserDirectory`).
+* Imports: preview never writes domain rows; commit re-validates and is all-or-nothing.
+* Schema changes only via new Flyway migrations (`V{n}__*.sql`); never edit an applied migration.
+* No real payment provider, production credentials, deployment or real money without owner approval. Mock adapters only.
+* No resident PII in seed data; demo seed runs only in profile `dev`.
+* UI strings only in `frontend/src/i18n/*.json`; en-IN and te-IN must have identical keys (test enforces).
+  Access token stays in memory; refresh token is an HttpOnly cookie.

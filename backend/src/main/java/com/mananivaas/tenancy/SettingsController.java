@@ -1,0 +1,89 @@
+package com.mananivaas.tenancy;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.mananivaas.audit.AuditService;
+import com.mananivaas.common.error.ApiException;
+import com.mananivaas.membership.Permission;
+import com.mananivaas.membership.TenantAccess;
+
+@RestController
+@RequestMapping("/api/v1/apartments/{apartmentId}/settings")
+public class SettingsController {
+
+    public record SettingsResponse(UUID id, String name, String code, String address, String timezone, String defaultLocale,
+                                   Apartment.Status status, boolean paymentMakerChecker, Long version) {
+        static SettingsResponse of(Apartment a) {
+            return new SettingsResponse(a.getId(), a.getName(), a.getCode(), a.getAddress(), a.getTimezone(),
+                    a.getDefaultLocale(), a.getStatus(), a.isPaymentMakerChecker(), a.getVersion());
+        }
+    }
+
+    public record SettingsPatch(@Size(min = 2, max = 200) String name, @Size(max = 500) String address,
+                                @Pattern(regexp = "en-IN|te-IN") String defaultLocale, Boolean paymentMakerChecker,
+                                @NotNull Long version) {
+    }
+
+    private final ApartmentRepository apartments;
+    private final TenantAccess access;
+    private final AuditService audit;
+
+    public SettingsController(ApartmentRepository apartments, TenantAccess access, AuditService audit) {
+        this.apartments = apartments;
+        this.access = access;
+        this.audit = audit;
+    }
+
+    @GetMapping
+    @Transactional(readOnly = true)
+    public SettingsResponse get(@PathVariable UUID apartmentId) {
+        access.require(apartmentId, Permission.SETTINGS_READ);
+        return SettingsResponse.of(apartments.findById(apartmentId).orElseThrow(() -> ApiException.notFound("TENANT_NOT_FOUND")));
+    }
+
+    @PatchMapping
+    @Transactional
+    public SettingsResponse patch(@PathVariable UUID apartmentId, @Valid @RequestBody SettingsPatch req) {
+        access.require(apartmentId, Permission.SETTINGS_WRITE);
+        Apartment a = apartments.findById(apartmentId).orElseThrow(() -> ApiException.notFound("TENANT_NOT_FOUND"));
+        if (!Objects.equals(a.getVersion(), req.version())) {
+            throw ApiException.conflict("STALE_VERSION", "The record was changed by someone else; reload and retry");
+        }
+        Map<String, Object> changes = new LinkedHashMap<>();
+        if (req.name() != null && !req.name().trim().equals(a.getName())) {
+            changes.put("name", req.name().trim());
+            a.setName(req.name().trim());
+        }
+        if (req.address() != null && !req.address().equals(a.getAddress())) {
+            changes.put("address", "changed");
+            a.setAddress(req.address());
+        }
+        if (req.defaultLocale() != null && !req.defaultLocale().equals(a.getDefaultLocale())) {
+            changes.put("defaultLocale", req.defaultLocale());
+            a.setDefaultLocale(req.defaultLocale());
+        }
+        if (req.paymentMakerChecker() != null && req.paymentMakerChecker() != a.isPaymentMakerChecker()) {
+            changes.put("paymentMakerChecker", req.paymentMakerChecker());
+            a.setPaymentMakerChecker(req.paymentMakerChecker());
+        }
+        if (!changes.isEmpty()) {
+            audit.record(apartmentId, "SETTINGS_UPDATED", "APARTMENT", apartmentId, changes);
+            apartments.saveAndFlush(a);
+        }
+        return SettingsResponse.of(a);
+    }
+}

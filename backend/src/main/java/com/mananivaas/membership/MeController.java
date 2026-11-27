@@ -1,0 +1,99 @@
+package com.mananivaas.membership;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.mananivaas.common.ClockConfig;
+import com.mananivaas.common.error.ApiException;
+import com.mananivaas.common.security.CurrentUser;
+import com.mananivaas.identity.User;
+import com.mananivaas.identity.UserRepository;
+import com.mananivaas.tenancy.Apartment;
+import com.mananivaas.tenancy.ApartmentRepository;
+import com.mananivaas.tenancy.FlatLabels;
+import com.mananivaas.tenancy.FlatRepository;
+
+@RestController
+@RequestMapping("/api/v1/me")
+public class MeController {
+
+    public record FlatRef(UUID flatId, String label) {
+    }
+
+    public record MembershipView(UUID apartmentId, String apartmentName, String apartmentCode, Apartment.Status apartmentStatus,
+                                 List<Role> roles, List<FlatRef> flats) {
+    }
+
+    public record MeResponse(UUID id, String fullName, String email, String mobile, String locale, boolean superAdmin,
+                             List<MembershipView> memberships) {
+    }
+
+    public record PreferencesRequest(@NotNull @Pattern(regexp = "en-IN|te-IN") String locale) {
+    }
+
+    private final UserRepository users;
+    private final MembershipRepository memberships;
+    private final ApartmentRepository apartments;
+    private final FlatRepository flats;
+    private final FlatLabels flatLabels;
+    private final Clock clock;
+
+    public MeController(UserRepository users, MembershipRepository memberships, ApartmentRepository apartments,
+                        FlatRepository flats, FlatLabels flatLabels, Clock clock) {
+        this.users = users;
+        this.memberships = memberships;
+        this.apartments = apartments;
+        this.flats = flats;
+        this.flatLabels = flatLabels;
+        this.clock = clock;
+    }
+
+    @GetMapping
+    @Transactional(readOnly = true)
+    public MeResponse me() {
+        User user = currentUser();
+        LocalDate today = LocalDate.now(clock.withZone(ClockConfig.SOCIETY_ZONE));
+        Map<UUID, List<Membership>> byApartment = memberships.findByUserIdAndStatus(user.getId(), Membership.Status.ACTIVE)
+                .stream().collect(Collectors.groupingBy(Membership::getApartmentId));
+        List<MembershipView> views = byApartment.entrySet().stream().map(e -> {
+            Apartment a = apartments.findById(e.getKey()).orElseThrow();
+            List<UUID> ids = e.getValue().stream().map(Membership::getId).toList();
+            var assigned = flats.findAssigned(a.getId(), ids, today);
+            Map<UUID, String> labels = flatLabels.labels(a.getId(), assigned.stream().map(f -> f.getId()).toList());
+            List<FlatRef> refs = assigned.stream().map(f -> new FlatRef(f.getId(), labels.get(f.getId())))
+                    .sorted(Comparator.comparing(FlatRef::label)).toList();
+            List<Role> roles = e.getValue().stream().map(Membership::getRole).sorted().toList();
+            return new MembershipView(a.getId(), a.getName(), a.getCode(), a.getStatus(), roles, refs);
+        }).sorted(Comparator.comparing(MembershipView::apartmentName)).toList();
+        return new MeResponse(user.getId(), user.getFullName(), user.getEmail(), user.getMobile(), user.getLocale(),
+                user.isSuperAdmin(), views);
+    }
+
+    @PatchMapping("/preferences")
+    @Transactional
+    public MeResponse preferences(@Valid @RequestBody PreferencesRequest req) {
+        currentUser().setLocale(req.locale());
+        return me();
+    }
+
+    private User currentUser() {
+        return users.findById(CurrentUser.id())
+                .filter(u -> u.getStatus() == User.Status.ACTIVE)
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "Authentication required"));
+    }
+}

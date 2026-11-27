@@ -1,0 +1,23 @@
+spring:
+  flyway:
+    clean-disabled: false
+  jpa:
+    properties:
+      hibernate:
+        show_sql: false
+
+app:
+  security:
+    jwt-issuer: myapartment-test
+    jwt-audience: myapartment-test-api
+    jwt-secret: test-only-secret-0123456789abcdef0123456789
+    secure-cookies: true
+    auth-rate-limit-per-minute: 20
+  web:
+    allowed-origins: http://localhost:5173
+    public-base-url: http://localhost:5173
+
+logging:
+  level:
+    root: WARN
+    com.mananivaas: INFO

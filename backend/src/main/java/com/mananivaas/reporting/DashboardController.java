@@ -1,0 +1,101 @@
+package com.mananivaas.reporting;
+
+import com.mananivaas.billing.BillingPeriods;
+import com.mananivaas.common.ClockConfig;
+import com.mananivaas.membership.Permission;
+import com.mananivaas.membership.TenantAccess;
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * Screen 7 summary for admins/treasurers. Every figure is computed from invoices, payments and the
+ * cashbook; bank/cash balances come only from cashbook entries (spec §5). No figure is cached or faked.
+ */
+@RestController
+@RequestMapping("/api/v1/apartments/{apartmentId}/dashboard")
+public class DashboardController {
+
+    public record AccountBalance(UUID id, String name, String type, BigDecimal balance) {
+    }
+
+    public record Dashboard(LocalDate period, int flats, int invoicesInPeriod, BigDecimal billedInPeriod,
+                            BigDecimal collectedAgainstPeriod, BigDecimal outstandingInPeriod, BigDecimal arrears,
+                            BigDecimal totalOutstanding, BigDecimal advanceCredit, BigDecimal receiptsInPeriod,
+                            long pendingConfirmations, BigDecimal pendingAmount, BigDecimal cashBalance,
+                            BigDecimal bankBalance, List<AccountBalance> accounts) {
+    }
+
+    private final TenantAccess access;
+    private final JdbcTemplate jdbc;
+    private final Clock clock;
+
+    public DashboardController(TenantAccess access, JdbcTemplate jdbc, Clock clock) {
+        this.access = access;
+        this.jdbc = jdbc;
+        this.clock = clock;
+    }
+
+    @GetMapping
+    @Transactional(readOnly = true)
+    public Dashboard get(@PathVariable UUID apartmentId,
+                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate period) {
+        access.require(apartmentId, Permission.BILLING_READ);
+        LocalDate p = period == null ? BillingPeriods.periodOf(LocalDate.now(clock.withZone(ClockConfig.SOCIETY_ZONE)))
+                : BillingPeriods.requirePeriodStart(period);
+        LocalDate end = BillingPeriods.periodEnd(p);
+
+        Map<String, Object> inv = jdbc.queryForMap("""
+                SELECT COUNT(*) FILTER (WHERE type = 'MAINTENANCE' AND period = ?) AS n,
+                       COALESCE(SUM(total + adjustments_total) FILTER (WHERE type = 'MAINTENANCE' AND period = ?), 0) AS billed,
+                       COALESCE(SUM(paid_total) FILTER (WHERE type = 'MAINTENANCE' AND period = ?), 0) AS collected,
+                       COALESCE(SUM(total + adjustments_total - paid_total) FILTER (WHERE type = 'MAINTENANCE' AND period = ?), 0) AS current_out,
+                       COALESCE(SUM(total + adjustments_total - paid_total) FILTER (WHERE period < ? OR type = 'ARREARS'), 0) AS arrears,
+                       COALESCE(SUM(total + adjustments_total - paid_total), 0) AS total_out
+                FROM invoices WHERE apartment_id = ?
+                """, p, p, p, p, p, apartmentId);
+        Map<String, Object> pay = jdbc.queryForMap("""
+                SELECT COALESCE(SUM(unallocated_amount) FILTER (WHERE status = 'CONFIRMED'), 0) AS credit,
+                       COUNT(*) FILTER (WHERE status = 'PENDING_CONFIRMATION') AS pending,
+                       COALESCE(SUM(amount) FILTER (WHERE status = 'PENDING_CONFIRMATION'), 0) AS pending_amount
+                FROM payments WHERE apartment_id = ?
+                """, apartmentId);
+        BigDecimal receipts = jdbc.queryForObject("""
+                SELECT COALESCE(SUM(amount), 0) FROM cashbook_entries
+                WHERE apartment_id = ? AND event_kind IN ('RECEIPT', 'RECEIPT_REVERSAL') AND effective_date BETWEEN ? AND ?
+                """, BigDecimal.class, apartmentId, p, end);
+        List<AccountBalance> accounts = jdbc.query("""
+                SELECT a.id, a.name, a.type, COALESCE(SUM(e.amount), 0) AS balance
+                FROM financial_accounts a LEFT JOIN cashbook_entries e ON e.apartment_id = a.apartment_id AND e.account_id = a.id
+                WHERE a.apartment_id = ? GROUP BY a.id, a.name, a.type ORDER BY a.name
+                """, (rs, i) -> new AccountBalance(rs.getObject("id", UUID.class), rs.getString("name"), rs.getString("type"),
+                rs.getBigDecimal("balance").setScale(2)), apartmentId);
+        Integer flats = jdbc.queryForObject("SELECT COUNT(*) FROM flats WHERE apartment_id = ? AND active", Integer.class, apartmentId);
+        BigDecimal cash = sum(accounts, "CASH");
+        BigDecimal bank = sum(accounts, "BANK");
+        return new Dashboard(p, flats == null ? 0 : flats, ((Number) inv.get("n")).intValue(), dec(inv.get("billed")),
+                dec(inv.get("collected")), dec(inv.get("current_out")), dec(inv.get("arrears")), dec(inv.get("total_out")),
+                dec(pay.get("credit")), dec(receipts), ((Number) pay.get("pending")).longValue(), dec(pay.get("pending_amount")),
+                cash, bank, accounts);
+    }
+
+    private static BigDecimal sum(List<AccountBalance> accounts, String type) {
+        return accounts.stream().filter(a -> a.type().equals(type)).map(AccountBalance::balance)
+                .reduce(BigDecimal.ZERO, BigDecimal::add).setScale(2);
+    }
+
+    private static BigDecimal dec(Object o) {
+        return o == null ? BigDecimal.ZERO.setScale(2) : new BigDecimal(o.toString()).setScale(2);
+    }
+}

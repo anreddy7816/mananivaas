@@ -1,0 +1,5 @@
+block,flat_code,area_sqft,member_name,member_email,member_mobile,relationship,billing_responsible,occupancy_start,opening_arrears,arrears_as_of
+A,101,1200,Demo Owner One,owner1@example.test,,OWNER,yes,2026-01-01,,
+A,101,,Demo Tenant One,tenant1@example.test,,TENANT,no,2026-06-01,,
+A,102,1150,Demo Owner Two,,9876500002,OWNER,yes,,2500.00,2026-10-31
+B,201,1300,,,,,,,,

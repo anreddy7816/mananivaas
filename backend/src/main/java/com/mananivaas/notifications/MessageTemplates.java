@@ -1,0 +1,35 @@
+package com.mananivaas.notifications;
+
+import java.util.Map;
+
+/** Minimal bilingual email templates. Telugu wording requires native-speaker review (spec §9). */
+final class MessageTemplates {
+    private MessageTemplates() {
+    }
+
+    record Rendered(String subject, String body) {
+    }
+
+    static Rendered render(OutboundMessage m) {
+        boolean te = "te-IN".equals(m.locale());
+        Map<String, String> p = m.params();
+        return switch (m.template()) {
+            case INVITATION -> te
+                    ? new Rendered("MyApartment ఆహ్వానం — " + p.get("apartmentName"),
+                            "నమస్కారం " + p.get("name") + ",\n\n" + p.get("apartmentName")
+                                    + " లో చేరడానికి ఈ లింక్ తెరవండి (" + p.get("expiresHours") + " గంటల్లో గడువు ముగుస్తుంది):\n"
+                                    + p.get("link") + "\n\nమీరు దీన్ని ఆశించకపోతే, ఈ ఇమెయిల్‌ను విస్మరించండి.")
+                    : new Rendered("Your invitation to " + p.get("apartmentName") + " on MyApartment",
+                            "Hello " + p.get("name") + ",\n\nOpen this link to join " + p.get("apartmentName")
+                                    + " (expires in " + p.get("expiresHours") + " hours):\n" + p.get("link")
+                                    + "\n\nIf you did not expect this, ignore this email.");
+            case PASSWORD_RESET -> te
+                    ? new Rendered("MyApartment పాస్‌వర్డ్ రీసెట్",
+                            "మీ పాస్‌వర్డ్ మార్చడానికి ఈ లింక్ తెరవండి (" + p.get("expiresMinutes") + " నిమిషాల్లో గడువు):\n"
+                                    + p.get("link") + "\n\nమీరు అభ్యర్థించకపోతే, ఈ ఇమెయిల్‌ను విస్మరించండి.")
+                    : new Rendered("Reset your MyApartment password",
+                            "Open this link to choose a new password (expires in " + p.get("expiresMinutes") + " minutes):\n"
+                                    + p.get("link") + "\n\nIf you did not request this, ignore this email.");
+        };
+    }
+}

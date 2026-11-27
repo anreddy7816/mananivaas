@@ -1,0 +1,26 @@
+# Local development. Values here are NOT secrets and must never be used outside a developer machine.
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/myapartment}
+    username: ${DATABASE_USERNAME:myapartment}
+    password: ${DATABASE_PASSWORD:myapartment}
+
+app:
+  security:
+    jwt-issuer: ${JWT_ISSUER:myapartment-dev}
+    jwt-audience: ${JWT_AUDIENCE:myapartment-dev-api}
+    jwt-secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+    secure-cookies: false
+    auth-rate-limit-per-minute: ${AUTH_RATE_LIMIT_PER_MINUTE:30}
+  web:
+    allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173}
+    public-base-url: ${PUBLIC_BASE_URL:http://localhost:5173}
+  demo:
+    seed-enabled: ${DEMO_SEED_ENABLED:true}
+    password: ${DEMO_PASSWORD:Demo@12345}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

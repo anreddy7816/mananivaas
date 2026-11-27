@@ -1,0 +1,44 @@
+# Local stack: PostgreSQL, Mailpit (email catcher), backend (dev profile + fictional demo seed),
+# frontend (nginx, same-origin /api proxy). Not a production configuration.
+#   docker compose up --build      -> http://localhost:8081  (app)   http://localhost:8025 (mail)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: myapartment
+      POSTGRES_USER: myapartment
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-myapartment}
+    ports: ["5432:5432"]
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myapartment -d myapartment"]
+      interval: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["8025:8025", "1025:1025"]
+
+  backend:
+    build: ./backend
+    depends_on:
+      db: { condition: service_healthy }
+    env_file: .env
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DATABASE_URL: jdbc:postgresql://db:5432/myapartment
+      DATABASE_USERNAME: myapartment
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-myapartment}
+      SPRING_MAIL_HOST: mailpit
+      SPRING_MAIL_PORT: "1025"
+      PUBLIC_BASE_URL: http://localhost:8081
+      ALLOWED_ORIGINS: http://localhost:8081
+    ports: ["8080:8080"]
+
+  frontend:
+    build: ./frontend
+    depends_on: [backend]
+    ports: ["8081:80"]
+
+volumes:
+  dbdata:
