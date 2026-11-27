@@ -1,5 +1,10 @@
 package com.mananivaas.common;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import org.slf4j.Logger;
@@ -43,10 +48,14 @@ public class DemoDataSeeder implements ApplicationRunner {
     private final FlatRepository flats;
     private final FlatMemberRepository flatMembers;
     private final PasswordEncoder encoder;
+    private final DemoBillingSeeder billing;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     public DemoDataSeeder(AppProperties props, ApartmentRepository apartments, UserRepository users,
                           MembershipRepository memberships, BlockRepository blocks, FlatRepository flats,
-                          FlatMemberRepository flatMembers, PasswordEncoder encoder) {
+                          FlatMemberRepository flatMembers, PasswordEncoder encoder, DemoBillingSeeder billing) {
         this.props = props;
         this.apartments = apartments;
         this.users = users;
@@ -55,6 +64,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         this.flats = flats;
         this.flatMembers = flatMembers;
         this.encoder = encoder;
+        this.billing = billing;
     }
 
     @Override
@@ -76,14 +86,18 @@ public class DemoDataSeeder implements ApplicationRunner {
         Apartment gv = apartments.save(new Apartment("Green View Residency (Demo)", "GVR-DEMO", "Demo address, Guntur", "en-IN", null));
         Block a = blocks.save(new Block(gv.getId(), "A", "Block A", null));
         Block b = blocks.save(new Block(gv.getId(), "B", "Block B", null));
-        member(gv, user("Demo Admin", "admin@greenview.test", hash), Role.APARTMENT_ADMIN);
-        member(gv, user("Demo Treasurer", "treasurer@greenview.test", hash), Role.TREASURER);
+        User gvAdmin = user("Demo Admin", "admin@greenview.test", hash);
+        member(gv, gvAdmin, Role.APARTMENT_ADMIN);
+        User gvTreasurer = user("Demo Treasurer", "treasurer@greenview.test", hash);
+        member(gv, gvTreasurer, Role.TREASURER);
+        List<UUID> gvFlats = new ArrayList<>();
         LocalDate start = LocalDate.of(2026, 1, 1);
         for (int i = 1; i <= 50; i++) {
             Block blk = i <= 25 ? a : b;
             int n = i <= 25 ? i : i - 25;
             String code = (100 * ((n - 1) / 5 + 1) + ((n - 1) % 5 + 1)) + "";
             Flat f = flats.save(new Flat(gv.getId(), blk.getId(), code, new BigDecimal("1200.00"), null));
+            gvFlats.add(f.getId());
             Membership m = member(gv, user(String.format("Demo Resident %02d", i), String.format("resident%02d@greenview.test", i), hash), Role.RESIDENT);
             flatMembers.save(new FlatMember(gv.getId(), f.getId(), m.getId(), FlatMember.Relationship.OWNER, start, true, null));
         }
@@ -95,7 +109,9 @@ public class DemoDataSeeder implements ApplicationRunner {
             Membership m = member(ls, user(String.format("Demo Lake Resident %02d", i), String.format("resident%02d@lakeside.test", i), hash), Role.RESIDENT);
             flatMembers.save(new FlatMember(ls.getId(), f.getId(), m.getId(), FlatMember.Relationship.OWNER, start, true, null));
         }
-        log.info("Demo data seeded: 2 fictional societies (GVR-DEMO with 50 flats, LST-DEMO with 10 flats)");
+        entityManager.flush(); // billing services read flats/occupancy via JDBC
+        billing.seed(gv.getId(), gvAdmin.getId(), gvTreasurer.getId(), gvFlats);
+        log.info("Demo data seeded: 2 fictional societies (GVR-DEMO with 50 flats and M2 billing data, LST-DEMO with 10 flats)");
     }
 
     private User user(String name, String email, String hash) {
