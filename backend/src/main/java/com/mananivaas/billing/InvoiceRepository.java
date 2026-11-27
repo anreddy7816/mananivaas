@@ -42,23 +42,41 @@ public interface InvoiceRepository extends TenantRepository<Invoice> {
             """)
     List<Invoice> openForFlat(@Param("apartmentId") UUID apartmentId, @Param("flatId") UUID flatId);
 
+    /**
+     * A null {@code LocalDate} parameter cannot be typed by PostgreSQL inside {@code :p is null or ...}
+     * (it arrives as unknown/bytea), so the optional period is passed as a flag plus a non-null value.
+     */
+    LocalDate ANY_PERIOD = LocalDate.of(1970, 1, 1);
+
+    default Page<Invoice> search(UUID apartmentId, UUID flatId, LocalDate period, Invoice.Status status, Invoice.Type type,
+                                 Pageable pageable) {
+        return searchFiltered(apartmentId, flatId, period == null, period == null ? ANY_PERIOD : period, status, type, pageable);
+    }
+
+    default Page<Invoice> searchInFlats(UUID apartmentId, Collection<UUID> flatIds, LocalDate period, Invoice.Status status,
+                                        Invoice.Type type, Pageable pageable) {
+        return searchInFlatsFiltered(apartmentId, flatIds, period == null, period == null ? ANY_PERIOD : period, status, type, pageable);
+    }
+
     @Query("""
             select i from Invoice i where i.apartmentId = :apartmentId
               and (:flatId is null or i.flatId = :flatId)
-              and (:period is null or i.period = :period)
+              and (:anyPeriod = true or i.period = :period)
               and (:status is null or i.status = :status)
               and (:type is null or i.type = :type)
             """)
-    Page<Invoice> search(@Param("apartmentId") UUID apartmentId, @Param("flatId") UUID flatId, @Param("period") LocalDate period,
-                         @Param("status") Invoice.Status status, @Param("type") Invoice.Type type, Pageable pageable);
+    Page<Invoice> searchFiltered(@Param("apartmentId") UUID apartmentId, @Param("flatId") UUID flatId,
+                                 @Param("anyPeriod") boolean anyPeriod, @Param("period") LocalDate period,
+                                 @Param("status") Invoice.Status status, @Param("type") Invoice.Type type, Pageable pageable);
 
     @Query("""
             select i from Invoice i where i.apartmentId = :apartmentId and i.flatId in :flatIds
-              and (:period is null or i.period = :period)
+              and (:anyPeriod = true or i.period = :period)
               and (:status is null or i.status = :status)
               and (:type is null or i.type = :type)
             """)
-    Page<Invoice> searchInFlats(@Param("apartmentId") UUID apartmentId, @Param("flatIds") Collection<UUID> flatIds,
-                                @Param("period") LocalDate period, @Param("status") Invoice.Status status,
-                                @Param("type") Invoice.Type type, Pageable pageable);
+    Page<Invoice> searchInFlatsFiltered(@Param("apartmentId") UUID apartmentId, @Param("flatIds") Collection<UUID> flatIds,
+                                        @Param("anyPeriod") boolean anyPeriod, @Param("period") LocalDate period,
+                                        @Param("status") Invoice.Status status, @Param("type") Invoice.Type type,
+                                        Pageable pageable);
 }
