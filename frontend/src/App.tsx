@@ -12,6 +12,21 @@ import { MembersPage } from './features/admin/MembersPage';
 import { ImportPage } from './features/admin/ImportPage';
 import { AuditPage, SettingsPage } from './features/admin/SettingsAuditPages';
 import { PlatformPage } from './features/platform/PlatformPage';
+import { lazy, Suspense } from 'react';
+
+// Staff billing screens are split out of the initial bundle (residents and the login page never load them).
+const DashboardPage = lazy(() => import('./features/billing/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const DuesPage = lazy(() => import('./features/billing/DuesPage').then((m) => ({ default: m.DuesPage })));
+const PaymentsPage = lazy(() => import('./features/billing/PaymentsPage').then((m) => ({ default: m.PaymentsPage })));
+const InvoicesPage = lazy(() => import('./features/billing/InvoicesPage').then((m) => ({ default: m.InvoicesPage })));
+const InvoiceDetailPage = lazy(() => import('./features/billing/InvoicesPage').then((m) => ({ default: m.InvoiceDetailPage })));
+const AccountsPage = lazy(() => import('./features/billing/AccountsPage').then((m) => ({ default: m.AccountsPage })));
+const BillingSettingsPage = lazy(() => import('./features/billing/BillingSettingsPage').then((m) => ({ default: m.BillingSettingsPage })));
+const ResidentPaymentsPage = lazy(() => import('./features/resident/ResidentPaymentsPage').then((m) => ({ default: m.ResidentPaymentsPage })));
+
+function Lazy({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<Loading />}>{children}</Suspense>;
+}
 import { homePath } from './routes/homePath';
 import type { ReactNode } from 'react';
 import { ApiError } from './api/client';
@@ -63,6 +78,15 @@ export function AppRoutes() {
         <Route path="/s/:apartmentId">
           <Route index element={<SocietyIndex />} />
           <Route path="resident/home" element={<ResidentHomePage />} />
+          <Route path="resident/payments" element={<Lazy><ResidentPaymentsPage /></Lazy>} />
+          <Route path="resident/invoices/:invoiceId" element={<Lazy><InvoiceDetailPage /></Lazy>} />
+          <Route path="admin/dashboard" element={<Lazy><DashboardPage /></Lazy>} />
+          <Route path="admin/dues" element={<Lazy><DuesPage /></Lazy>} />
+          <Route path="admin/payments" element={<Lazy><PaymentsPage /></Lazy>} />
+          <Route path="admin/invoices" element={<Lazy><InvoicesPage /></Lazy>} />
+          <Route path="admin/invoices/:invoiceId" element={<Lazy><InvoiceDetailPage /></Lazy>} />
+          <Route path="admin/accounts" element={<Lazy><AccountsPage /></Lazy>} />
+          <Route path="admin/billing" element={<Lazy><BillingSettingsPage /></Lazy>} />
           <Route path="admin/flats" element={<FlatsPage />} />
           <Route path="admin/members" element={<MembersPage />} />
           <Route path="admin/import" element={<ImportPage />} />

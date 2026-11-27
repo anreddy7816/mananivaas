@@ -61,14 +61,16 @@ export function Empty({ children }: { children?: ReactNode }) {
 
 /** Maps API errors to translated, user-facing messages, with a support reference. */
 export function ErrorMessage({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   if (!error) return null;
   let message = t('errors.generic');
   let ref: string | undefined;
   if (error instanceof ApiError) {
     ref = error.correlationId;
-    message =
-      error.code === 'NETWORK'
+    const codeKey = `errors.codes.${error.code}`;
+    message = i18n.exists(codeKey)
+      ? t(codeKey)
+      : error.code === 'NETWORK'
         ? t('errors.network')
         : error.status === 403
           ? t('errors.forbidden')

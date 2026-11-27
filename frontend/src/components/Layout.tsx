@@ -56,9 +56,38 @@ export function Layout() {
           <ul>
             {membership && (
               <>
-                <li>
-                  <NavLink to={`${base}/resident/home`}>{t('nav.home')}</NavLink>
-                </li>
+                {isStaff(membership) && (
+                  <>
+                    <li>
+                      <NavLink to={`${base}/admin/dashboard`}>{t('nav.dashboard')}</NavLink>
+                    </li>
+                    <li>
+                      <NavLink to={`${base}/admin/dues`}>{t('nav.dues')}</NavLink>
+                    </li>
+                    <li>
+                      <NavLink to={`${base}/admin/payments`}>{t('nav.payments')}</NavLink>
+                    </li>
+                    <li>
+                      <NavLink to={`${base}/admin/invoices`}>{t('nav.invoices')}</NavLink>
+                    </li>
+                    <li>
+                      <NavLink to={`${base}/admin/accounts`}>{t('nav.accounts')}</NavLink>
+                    </li>
+                    <li>
+                      <NavLink to={`${base}/admin/billing`}>{t('nav.billing')}</NavLink>
+                    </li>
+                  </>
+                )}
+                {(membership.roles.includes('RESIDENT') || membership.flats.length > 0) && (
+                  <>
+                    <li>
+                      <NavLink to={`${base}/resident/home`}>{t('nav.home')}</NavLink>
+                    </li>
+                    <li>
+                      <NavLink to={`${base}/resident/payments`}>{t('nav.myPayments')}</NavLink>
+                    </li>
+                  </>
+                )}
                 {isStaff(membership) && (
                   <>
                     <li>

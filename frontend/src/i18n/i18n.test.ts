@@ -28,6 +28,8 @@ describe('translations', () => {
 
   it('uses the spec terminology for key Telugu terms', () => {
     expect(te.import.arrears).toContain('బాకీ మొత్తం');
-    expect(te.resident.duesComing).toContain('నిర్వహణ రుసుము');
+    expect(te.billing.maintenance).toContain('నిర్వహణ రుసుము');
+    expect(te.invoice.item.maintenance).toContain('నిర్వహణ రుసుము');
+    expect(te.dues.title).toContain('బాకీ మొత్తం');
   });
 });

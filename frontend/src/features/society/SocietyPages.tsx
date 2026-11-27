@@ -34,5 +34,5 @@ export function SelectSocietyPage() {
 export function SocietyIndex() {
   const membership = useMembership();
   if (!membership) return <Navigate to="/select" replace />;
-  return <Navigate to={isStaff(membership) ? 'admin/flats' : 'resident/home'} replace />;
+  return <Navigate to={isStaff(membership) ? 'admin/dashboard' : 'resident/home'} replace />;
 }

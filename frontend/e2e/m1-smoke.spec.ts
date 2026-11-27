@@ -10,8 +10,10 @@ async function signIn(page: import('@playwright/test').Page, email: string) {
   await page.getByRole('button', { name: 'Sign in' }).click();
 }
 
-test('admin signs in, sees 50 flats, session survives reload, then signs out', async ({ page }) => {
+test('admin signs in, lands on the dashboard, sees 50 flats, session survives reload, then signs out', async ({ page }) => {
   await signIn(page, 'admin@greenview.test');
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await page.getByRole('link', { name: 'Flats' }).click();
   await expect(page.getByRole('heading', { name: 'Flats' })).toBeVisible();
   await expect(page.getByText('Page 1 of 3')).toBeVisible();
   await expect(page.getByRole('cell', { name: 'A-101' })).toBeVisible();
@@ -41,7 +43,7 @@ test('resident sees only their own flat, in Telugu', async ({ page }) => {
 
 test('admin of one society cannot open another society by URL', async ({ page }) => {
   await signIn(page, 'admin@lakeside.test');
-  await expect(page.getByRole('heading', { name: 'Flats' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   // Try Green View's flats via the API directly with this session's cookie-restored token.
   const status = await page.evaluate(async () => {
     const r = await fetch('/api/v1/auth/refresh', { method: 'POST', headers: { 'X-Requested-With': 'myapartment' } });
