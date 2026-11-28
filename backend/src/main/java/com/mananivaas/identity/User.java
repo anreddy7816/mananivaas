@@ -42,6 +42,24 @@ public class User extends BaseEntity {
     @Column(name = "reminders_opt_out", nullable = false)
     private boolean remindersOptOut = false;
 
+    @Column(name = "mfa_enabled", nullable = false)
+    private boolean mfaEnabled = false;
+
+    /** TOTP secret, AES-GCM encrypted ({@link SecretBox}); never exposed. */
+    @Column(name = "mfa_secret_enc")
+    private String mfaSecretEnc;
+
+    /** Secret awaiting confirmation during enrolment. */
+    @Column(name = "mfa_pending_enc")
+    private String mfaPendingEnc;
+
+    @Column(name = "mfa_enabled_at")
+    private Instant mfaEnabledAt;
+
+    /** Last accepted TOTP time step: a code is never accepted twice. */
+    @Column(name = "mfa_last_step")
+    private Long mfaLastStep;
+
     @Column(name = "platform_role")
     private String platformRole;
 
@@ -92,6 +110,40 @@ public class User extends BaseEntity {
     public void grantSuperAdmin() {
         this.platformRole = "SUPER_ADMIN";
     }
+
+    public void startMfaEnrolment(String pendingEnc) {
+        this.mfaPendingEnc = pendingEnc;
+    }
+
+    public void confirmMfa(Instant at, long step) {
+        this.mfaSecretEnc = mfaPendingEnc;
+        this.mfaPendingEnc = null;
+        this.mfaEnabled = true;
+        this.mfaEnabledAt = at;
+        this.mfaLastStep = step;
+    }
+
+    public void disableMfa() {
+        this.mfaEnabled = false;
+        this.mfaSecretEnc = null;
+        this.mfaPendingEnc = null;
+        this.mfaEnabledAt = null;
+        this.mfaLastStep = null;
+    }
+
+    /** Records a used TOTP step; false if it (or a later one) was already used (replay). */
+    public boolean useMfaStep(long step) {
+        if (mfaLastStep != null && step <= mfaLastStep) {
+            return false;
+        }
+        this.mfaLastStep = step;
+        return true;
+    }
+
+    public boolean isMfaEnabled() { return mfaEnabled; }
+    public String getMfaSecretEnc() { return mfaSecretEnc; }
+    public String getMfaPendingEnc() { return mfaPendingEnc; }
+    public Instant getMfaEnabledAt() { return mfaEnabledAt; }
 
     public String getFullName() { return fullName; }
     public String getEmail() { return email; }

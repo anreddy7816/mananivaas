@@ -27,9 +27,15 @@ public class AuthController {
     public record LoginRequest(@NotBlank @Size(max = 254) String identifier, @NotBlank @Size(max = 128) String password) {
     }
 
-    public record TokenResponse(String accessToken, String tokenType, long expiresIn) {
+    /** {@code mfaRequired}: no tokens yet; send {@code mfaToken} with a code to {@code /auth/mfa/verify}. */
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    public record TokenResponse(String accessToken, String tokenType, Long expiresIn, Boolean mfaRequired, String mfaToken) {
         static TokenResponse of(TokenService.IssuedTokens t) {
-            return new TokenResponse(t.accessToken(), "Bearer", t.expiresInSeconds());
+            return new TokenResponse(t.accessToken(), "Bearer", t.expiresInSeconds(), null, null);
+        }
+
+        static TokenResponse challenge(String mfaToken) {
+            return new TokenResponse(null, null, null, true, mfaToken);
         }
     }
 
@@ -49,8 +55,11 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest req, HttpServletRequest http) {
-        TokenService.IssuedTokens t = auth.login(req.identifier(), req.password(), http.getRemoteAddr());
-        return withCookie(t);
+        AuthService.LoginOutcome o = auth.login(req.identifier(), req.password(), http.getRemoteAddr());
+        if (o.tokens() == null) {
+            return ResponseEntity.ok(TokenResponse.challenge(o.mfaToken()));
+        }
+        return withCookie(o.tokens());
     }
 
     @PostMapping("/refresh")
@@ -91,7 +100,7 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
-    private ResponseEntity<TokenResponse> withCookie(TokenService.IssuedTokens t) {
+    ResponseEntity<TokenResponse> withCookie(TokenService.IssuedTokens t) {
         return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, tokens.refreshCookie(t).toString()).body(TokenResponse.of(t));
     }
 

@@ -62,9 +62,12 @@ public class PlatformService {
     private final JdbcTemplate jdbc;
     private final com.mananivaas.expenses.ExpenseSetupService expenseSetup;
 
+    private final com.mananivaas.identity.PlatformAdminGuard guard;
+
     public PlatformService(ApartmentRepository apartments, UserRepository users, UserDirectory directory,
                            MembershipRepository memberships, InvitationService invitations, AuditService audit, JdbcTemplate jdbc,
-                           com.mananivaas.expenses.ExpenseSetupService expenseSetup) {
+                           com.mananivaas.expenses.ExpenseSetupService expenseSetup, com.mananivaas.identity.PlatformAdminGuard guard) {
+        this.guard = guard;
         this.expenseSetup = expenseSetup;
         this.apartments = apartments;
         this.users = users;
@@ -76,11 +79,7 @@ public class PlatformService {
     }
 
     private UUID requireSuperAdmin() {
-        UUID id = CurrentUser.id();
-        if (!users.findById(id).map(User::isSuperAdmin).orElse(false)) {
-            throw ApiException.forbidden();
-        }
-        return id;
+        return guard.requireSuperAdmin();
     }
 
     @Transactional(readOnly = true)

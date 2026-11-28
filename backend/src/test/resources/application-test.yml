@@ -13,6 +13,9 @@ app:
     jwt-secret: test-only-secret-0123456789abcdef0123456789
     secure-cookies: true
     auth-rate-limit-per-minute: 20
+  mfa:
+    enforced: false
+    encryption-key: skotXJY5VbAqVx1zVnkXay3kgR35A7zpE3OPahQBqXI=
   web:
     allowed-origins: http://localhost:5173
     public-base-url: http://localhost:5173

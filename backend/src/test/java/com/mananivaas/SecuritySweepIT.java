@@ -30,7 +30,7 @@ class SecuritySweepIT extends AbstractIntegrationTest {
     /** Routes that are public by design (spec §6): auth flows, provider webhooks (signature-authenticated), health. */
     static final Set<String> PUBLIC = Set.of(
             "POST /api/v1/auth/login", "POST /api/v1/auth/refresh", "POST /api/v1/auth/logout", "POST /api/v1/auth/invite/accept",
-            "POST /api/v1/auth/password-reset/request", "POST /api/v1/auth/password-reset/confirm",
+            "POST /api/v1/auth/password-reset/request", "POST /api/v1/auth/password-reset/confirm", "POST /api/v1/auth/mfa/verify",
             "POST /api/v1/webhooks/payments/{provider}");
 
     @Autowired

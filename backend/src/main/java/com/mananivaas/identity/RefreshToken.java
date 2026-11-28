@@ -28,6 +28,10 @@ public class RefreshToken extends BaseEntity {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
+    /** Whether the session was established with a second factor; carried into refreshed access tokens. */
+    @Column(name = "mfa", nullable = false, updatable = false)
+    private boolean mfa;
+
     @Column(name = "rotated_at")
     private Instant rotatedAt;
 
@@ -37,7 +41,8 @@ public class RefreshToken extends BaseEntity {
     protected RefreshToken() {
     }
 
-    public RefreshToken(UUID userId, UUID familyId, String tokenHash, Instant expiresAt) {
+    public RefreshToken(UUID userId, UUID familyId, String tokenHash, Instant expiresAt, boolean mfa) {
+        this.mfa = mfa;
         this.userId = userId;
         this.familyId = familyId;
         this.tokenHash = tokenHash;
@@ -56,6 +61,7 @@ public class RefreshToken extends BaseEntity {
         this.rotatedAt = now;
     }
 
+    public boolean isMfa() { return mfa; }
     public UUID getUserId() { return userId; }
     public UUID getFamilyId() { return familyId; }
     public Instant getExpiresAt() { return expiresAt; }

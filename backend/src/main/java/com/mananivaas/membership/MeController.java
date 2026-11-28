@@ -42,7 +42,9 @@ public class MeController {
     }
 
     public record MeResponse(UUID id, String fullName, String email, String mobile, String locale, boolean superAdmin,
-                             List<MembershipView> memberships, boolean remindersOptOut) {
+                             List<MembershipView> memberships, boolean remindersOptOut,
+                             /** Two-step verification; {@code required && !satisfied}: enrol or verify before admin work. */
+                             com.mananivaas.identity.MfaService.Status mfa) {
     }
 
     /** Both fields optional; only the ones sent are changed. */
@@ -55,9 +57,12 @@ public class MeController {
     private final FlatRepository flats;
     private final FlatLabels flatLabels;
     private final Clock clock;
+    private final com.mananivaas.identity.MfaService mfa;
 
     public MeController(UserRepository users, MembershipRepository memberships, ApartmentRepository apartments,
-                        FlatRepository flats, FlatLabels flatLabels, Clock clock) {
+                        FlatRepository flats, FlatLabels flatLabels, Clock clock,
+                        com.mananivaas.identity.MfaService mfa) {
+        this.mfa = mfa;
         this.users = users;
         this.memberships = memberships;
         this.apartments = apartments;
@@ -84,7 +89,7 @@ public class MeController {
             return new MembershipView(a.getId(), a.getName(), a.getCode(), a.getStatus(), roles, refs);
         }).sorted(Comparator.comparing(MembershipView::apartmentName)).toList();
         return new MeResponse(user.getId(), user.getFullName(), user.getEmail(), user.getMobile(), user.getLocale(),
-                user.isSuperAdmin(), views, user.isRemindersOptOut());
+                user.isSuperAdmin(), views, user.isRemindersOptOut(), mfa.status(user.getId()));
     }
 
     @PatchMapping("/preferences")

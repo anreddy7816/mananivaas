@@ -34,12 +34,14 @@ public class AuthService {
     private final RateLimiter rateLimiter;
     private final NotificationGateway notifications;
     private final AuditService audit;
+    private final MfaService mfa;
     private final AppProperties props;
     private final Clock clock;
 
     public AuthService(UserRepository users, RefreshTokenRepository refreshTokens, PasswordResetTokenRepository resetTokens,
                        TokenService tokenService, PasswordEncoder passwordEncoder, RateLimiter rateLimiter,
-                       NotificationGateway notifications, AuditService audit, AppProperties props, Clock clock) {
+                       NotificationGateway notifications, AuditService audit, MfaService mfa, AppProperties props, Clock clock) {
+        this.mfa = mfa;
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.resetTokens = resetTokens;
@@ -71,8 +73,12 @@ public class AuthService {
         return Identifiers.normalizeMobile(identifier).flatMap(users::findByMobile);
     }
 
+    /** Either tokens (no second factor configured) or a challenge token for the second step. */
+    public record LoginOutcome(TokenService.IssuedTokens tokens, String mfaToken) {
+    }
+
     @Transactional
-    public TokenService.IssuedTokens login(String identifier, String password, String clientIp) {
+    public LoginOutcome login(String identifier, String password, String clientIp) {
         rateLimiter.check("login-ip:" + clientIp);
         rateLimiter.check("login-id:" + String.valueOf(identifier).trim().toLowerCase());
         Optional<User> user = lookup(identifier);
@@ -81,7 +87,10 @@ public class AuthService {
         if (user.isEmpty() || hash == null || !matches || user.get().getStatus() != User.Status.ACTIVE) {
             throw invalidCredentials();
         }
-        return tokenService.issue(user.get().getId(), UUID.randomUUID());
+        if (user.get().isMfaEnabled()) {
+            return new LoginOutcome(null, mfa.startChallenge(user.get()));
+        }
+        return new LoginOutcome(tokenService.issue(user.get().getId(), UUID.randomUUID()), null);
     }
 
     /** Rotates the refresh token. Reuse of an already-rotated token revokes the whole family. */
@@ -106,7 +115,7 @@ public class AuthService {
             throw invalidSession();
         }
         token.markRotated(now);
-        return tokenService.issue(user.getId(), token.getFamilyId());
+        return tokenService.issue(user.getId(), token.getFamilyId(), token.isMfa());
     }
 
     @Transactional

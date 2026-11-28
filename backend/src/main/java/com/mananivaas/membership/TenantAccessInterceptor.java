@@ -24,9 +24,11 @@ public class TenantAccessInterceptor implements HandlerInterceptor {
     private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS");
 
     private final TenantAccess access;
+    private final com.mananivaas.identity.MfaPolicy mfa;
 
-    public TenantAccessInterceptor(TenantAccess access) {
+    public TenantAccessInterceptor(TenantAccess access, com.mananivaas.identity.MfaPolicy mfa) {
         this.access = access;
+        this.mfa = mfa;
     }
 
     @Override
@@ -46,6 +48,10 @@ public class TenantAccessInterceptor implements HandlerInterceptor {
         if (principal.apartmentSuspended() && !SAFE_METHODS.contains(request.getMethod())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "TENANT_SUSPENDED",
                     "This society is suspended; records remain readable and exportable");
+        }
+        // Admin MFA (spec §8): admin and treasurer sessions need a second factor in this society.
+        if (principal.has(Role.APARTMENT_ADMIN) || principal.has(Role.TREASURER)) {
+            mfa.requireSecondFactor();
         }
         return true;
     }

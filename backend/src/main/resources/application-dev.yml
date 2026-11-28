@@ -15,6 +15,11 @@ app:
   web:
     allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173}
     public-base-url: ${PUBLIC_BASE_URL:http://localhost:5173}
+  # MFA off by default for local dev and E2E (MFA_ENFORCED=true to try it). Dev-only key.
+  mfa:
+    enforced: ${MFA_ENFORCED:false}
+    encryption-key: ${MFA_ENCRYPTION_KEY:U/H0cCq+VJTKw6wXu9DshqScF7z7PVU6pMXomRvYyXs=}
+    issuer: MyApartment (dev)
   demo:
     seed-enabled: ${DEMO_SEED_ENABLED:true}
     password: ${DEMO_PASSWORD:Demo@12345}

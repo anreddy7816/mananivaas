@@ -53,6 +53,11 @@ app:
     seed-enabled: false
   bootstrap:
     super-admin-email: ${APP_BOOTSTRAP_SUPER_ADMIN_EMAIL:}
+  # Admin MFA (spec §8, ADR-0012): admins/treasurers/platform admins need TOTP. Key = Base64 of 32 random bytes.
+  mfa:
+    enforced: ${MFA_ENFORCED:true}
+    encryption-key: ${MFA_ENCRYPTION_KEY}
+    issuer: ${MFA_ISSUER:MyApartment}
 
 springdoc:
   api-docs:

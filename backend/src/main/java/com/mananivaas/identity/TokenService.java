@@ -22,6 +22,8 @@ import com.mananivaas.common.util.Tokens;
 public class TokenService {
     public static final String REFRESH_COOKIE = "ma_refresh";
     public static final String REFRESH_COOKIE_PATH = "/api/v1/auth";
+    /** Access-token claim set when the session was established with a second factor (TOTP or recovery code). */
+    public static final String MFA_CLAIM = "mfa";
 
     public record IssuedTokens(String accessToken, long expiresInSeconds, String refreshToken, Instant refreshExpiresAt) {
     }
@@ -40,21 +42,29 @@ public class TokenService {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public IssuedTokens issue(UUID userId, UUID familyId) {
+        return issue(userId, familyId, false);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public IssuedTokens issue(UUID userId, UUID familyId, boolean mfa) {
         Instant now = clock.instant();
         Instant accessExp = now.plus(props.security().accessTokenTtl());
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        JwtClaimsSet.Builder builder = JwtClaimsSet.builder()
                 .issuer(props.security().jwtIssuer())
                 .audience(java.util.List.of(props.security().jwtAudience()))
                 .subject(userId.toString())
                 .issuedAt(now)
                 .expiresAt(accessExp)
-                .id(UUID.randomUUID().toString())
-                .build();
+                .id(UUID.randomUUID().toString());
+        if (mfa) {
+            builder.claim(MFA_CLAIM, true);
+        }
+        JwtClaimsSet claims = builder.build();
         String access = encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
 
         String refresh = Tokens.newToken();
         Instant refreshExp = now.plus(props.security().refreshTokenTtl());
-        refreshTokens.save(new RefreshToken(userId, familyId, Tokens.sha256(refresh), refreshExp));
+        refreshTokens.save(new RefreshToken(userId, familyId, Tokens.sha256(refresh), refreshExp, mfa));
         return new IssuedTokens(access, props.security().accessTokenTtl().toSeconds(), refresh, refreshExp);
     }
 

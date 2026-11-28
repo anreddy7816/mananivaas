@@ -31,7 +31,11 @@ public class PlatformGatewayController {
     private final UserRepository users;
     private final JdbcTemplate jdbc;
 
-    public PlatformGatewayController(GatewayAccountService gateways, UserRepository users, JdbcTemplate jdbc) {
+    private final com.mananivaas.identity.PlatformAdminGuard guard;
+
+    public PlatformGatewayController(GatewayAccountService gateways, UserRepository users, JdbcTemplate jdbc,
+                                     com.mananivaas.identity.PlatformAdminGuard guard) {
+        this.guard = guard;
         this.gateways = gateways;
         this.users = users;
         this.jdbc = jdbc;
@@ -56,10 +60,6 @@ public class PlatformGatewayController {
     }
 
     private UUID requireSuperAdmin() {
-        UUID id = CurrentUser.id();
-        if (!users.findById(id).map(u -> u.isSuperAdmin()).orElse(false)) {
-            throw ApiException.forbidden();
-        }
-        return id;
+        return guard.requireSuperAdmin();
     }
 }
