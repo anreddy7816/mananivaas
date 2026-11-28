@@ -7,7 +7,7 @@ Last updated: 2026-11-28 (M6, partial — see below). Legend: ✅ done and teste
 | Check | Command | Result |
 |---|---|---|
 | Backend unit tests | `./mvnw verify` (Surefire) | **83 passed**, 0 failed (incl. `TotpTest` 5, `ClamdScannerTest` 3) |
-| Backend integration tests (real PostgreSQL 18 local, `TEST_DATABASE_URL`) | `./mvnw verify` (Failsafe) | **95 passed**, 0 failed (incl. `MfaIT` 3, `AttachmentScanIT` 3, `RateLimiterIT` 3, `ClientIpIT` 1, `SecuritySweepIT` 3) |
+| Backend integration tests (real PostgreSQL 18 local, `TEST_DATABASE_URL`) | `./mvnw verify` (Failsafe) | **96 passed**, 0 failed, all running as the restricted runtime role (incl. `DatabaseRolesIT`, `MfaIT`, `AttachmentScanIT`, `RateLimiterIT`, `ClientIpIT`, `SecuritySweepIT`) |
 | Backend app start (dev profile, demo seed incl. M2–M5) on an empty DB | `java -jar target/*.jar` | Started; health UP; seed complete |
 | OpenAPI export | `GET /v3/api-docs` → `docs/openapi.json` | 115 paths (M1–M6 + MFA + rescan) |
 | Frontend typecheck | `npm run typecheck` | clean |
@@ -158,6 +158,10 @@ port 5433 used for integration tests (CI uses Testcontainers `postgres:16-alpine
 - ✅ **Shared rate limiting** (ADR-0014, `V9__rate_limits.sql`): PostgreSQL-backed sliding-window counters shared by all
   instances, hashed keys, own connection pool (failed logins always count, no pool starvation), per-IP webhook cap; fixed
   client-IP spoofing via `X-Forwarded-For` (trusted-proxy parsing with Tomcat RemoteIpValve), proven over real HTTP.
+- ✅ **Separate database logins** (ADR-0015): Flyway migrates as the schema owner, the app runs as a role that can only
+  read/write rows (no DDL/TRUNCATE; audit log and cashbook insert-only); grants re-applied after every migration; whole
+  integration suite runs as that role (found and fixed an unnecessary row lock in bank reconciliation); `infra/db/roles.sql`
+  rehearsed locally end to end; staging compose creates the role on first start.
 - ⬜ Owner/external: run a real Razorpay **test-mode** account end to end (keys, webhook, settlement), staging deployment
   (hosting, domain, credentials), independent security review/pen test
 

@@ -11,8 +11,10 @@ services:
       POSTGRES_DB: myapartment
       POSTGRES_USER: myapartment
       POSTGRES_PASSWORD_FILE: /run/secrets/db_password
-    volumes: [dbdata:/var/lib/postgresql/data]
-    secrets: [db_password]
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./db-init:/docker-entrypoint-initdb.d:ro   # creates the restricted runtime login on first start (ADR-0015)
+    secrets: [db_password, app_db_password]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U myapartment -d myapartment"]
       interval: 5s
@@ -35,7 +37,10 @@ services:
     env_file: .env.staging
     environment:
       DATABASE_URL: jdbc:postgresql://db:5432/myapartment
-      DATABASE_USERNAME: myapartment
+      # Separate logins (ADR-0015): the app runs as the restricted role; Flyway migrates as the schema owner.
+      DATABASE_USERNAME: myapartment_app
+      DATABASE_APP_ROLE: myapartment_app
+      DATABASE_MIGRATION_USERNAME: myapartment
       # Razorpay accounts (test-mode keys) and other secrets are read from the mounted file:
       SPRING_CONFIG_IMPORT: optional:file:/run/secrets/app_secrets.yml
       APP_PAYMENTS_RAZORPAY_ENABLED: "true"
@@ -57,7 +62,9 @@ services:
 
 secrets:
   db_password:
-    file: ./secrets/db_password.txt        # created on the host from the secret manager; never committed
+    file: ./secrets/db_password.txt        # schema owner (Flyway); created on the host from the secret manager; never committed
+  app_db_password:
+    file: ./secrets/app_db_password.txt    # restricted runtime login
   app_secrets:
     file: ./secrets/app_secrets.yml         # see app_secrets.example.yml
 

@@ -30,7 +30,9 @@ npm run e2e                                       # needs backend on :8080 with 
 * Errors: RFC 9457 problem details with stable `code`, `errors[]`, `correlationId`; no stack traces.
 * Admin-supplied identifiers are never attached to an existing user (account-takeover guard in `UserDirectory`).
 * Imports: preview never writes domain rows; commit re-validates and is all-or-nothing.
-* Schema changes only via new Flyway migrations (`V{n}__*.sql`); never edit an applied migration.
+* Schema changes only via new Flyway migrations (`V{n}__*.sql`); never edit an applied migration. The app runs as a restricted
+  role (ADR-0015): no DDL/TRUNCATE, `audit_events`/`cashbook_entries` insert-only (also no `SELECT … FOR UPDATE/SHARE` on
+  them); grants come from `afterMigrate.sql`. Integration tests connect as that role; use `admin()` only for test housekeeping.
 * No real payment provider, production credentials, deployment or real money without owner approval. Mock adapters only
   (`MockPaymentProvider`, `app.payments.mock.enabled` in dev/test). Only a verified provider event (webhook or server fetch)
   marks money received; never a browser redirect. Call providers outside DB transactions.

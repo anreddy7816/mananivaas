@@ -51,7 +51,7 @@ certification (spec §8); an external review is still required before live payme
 | B | ~~No malware scanning of uploads~~ — **closed 2026-11-28** (ADR-0013: ClamAV, fail closed, infected files deleted) | ~~Medium~~ | `AttachmentScanIT`; confirm with the EICAR file on staging |
 | C | ~~Rate limiter is in-process; webhooks unlimited~~ — **closed 2026-11-28** (ADR-0014: PostgreSQL-backed shared limiter, webhook per-IP cap) | ~~Medium~~ | `RateLimiterIT`, `ClientIpIT`; proxy-level limits still advisable |
 | D | Razorpay Checkout CSP frame hosts are not documented by Razorpay | Low | confirm in sandbox via CSP violation reports (`docs/deployment.md` §2.8) |
-| E | Application connects with the schema-owner role | Low | separate migration and runtime roles (least privilege) |
+| E | ~~Application connects with the schema-owner role~~ — **closed 2026-11-28** (ADR-0015: owner for Flyway only, restricted runtime role, insert-only audit/cashbook) | ~~Low~~ | `DatabaseRolesIT`; all ITs run as the runtime role |
 | F | Idempotency keys for manual payments are scoped per society + action, not per user | Low | keys are random 122-bit UUIDs from staff clients; scope per user if staff count grows |
 | G | No OWASP dependency-check run for Maven (CI has GitHub dependency review) | Low | enable dependency-check or Dependabot alerts in the repository |
 | H | Docker images, compose and CI workflow untested locally (no Docker on the authoring machine) | Medium | run CI and a staging deploy |

@@ -29,8 +29,11 @@ private-network proxies; if the proxy has a public address, set `SERVER_TOMCAT_R
 more quick wrong-password sign-ins than `AUTH_RATE_LIMIT_PER_MINUTE` from one browser must hit "Too many attempts". Optionally also limit
 `/api/v1/webhooks/` and `/api/v1/auth/` at the proxy (e.g. nginx `limit_req`).
 
-Flyway migrates the schema on start. Use a separate least-privilege database role for the application once
-migrations are applied (spec §8); the compose file uses the owner role for simplicity.
+Flyway migrates the schema on start as the owner login; the application runs as the restricted `myapartment_app`
+role (ADR-0015). The staging compose creates that role on first start (`infra/staging/db-init/`); for a managed
+PostgreSQL run `infra/db/roles.sql` once. Put both passwords in `secrets/` (`db_password.txt` = owner,
+`app_db_password.txt` = runtime) and `app_secrets.yml`. Check after start: the backend log has no "can change the
+schema" warning. Use `myapartment_backup` (read-only) for `infra/backup/backup.sh`.
 
 ## 2. Razorpay sandbox (test mode)
 
