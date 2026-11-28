@@ -30,7 +30,11 @@ spring:
 
 server:
   port: ${PORT:8080}
-  forward-headers-strategy: framework
+  # Client IP from X-Forwarded-For only via trusted internal proxies (Tomcat RemoteIpValve reads the header right to
+  # left and stops at the first untrusted address), so clients cannot spoof their IP to dodge rate limits (ADR-0014).
+  # Trusted by default: loopback and private networks (Tomcat default). If the TLS proxy has another address, set
+  # SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES (a regex).
+  forward-headers-strategy: native
   error:
     include-stacktrace: never
     include-message: never

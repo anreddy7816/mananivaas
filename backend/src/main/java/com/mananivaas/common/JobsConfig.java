@@ -25,9 +25,12 @@ public class JobsConfig {
     private final com.mananivaas.notifications.NotificationJobs notifications;
     private final com.mananivaas.notices.ReminderService reminders;
     private final com.mananivaas.attachments.scan.AttachmentScanJobs scans;
+    private final com.mananivaas.common.security.RateLimiter rateLimiter;
 
     public JobsConfig(PaymentJobs paymentJobs, OutboxDispatcher outbox, com.mananivaas.notifications.NotificationJobs notifications,
-                      com.mananivaas.notices.ReminderService reminders, com.mananivaas.attachments.scan.AttachmentScanJobs scans) {
+                      com.mananivaas.notices.ReminderService reminders, com.mananivaas.attachments.scan.AttachmentScanJobs scans,
+                     com.mananivaas.common.security.RateLimiter rateLimiter) {
+        this.rateLimiter = rateLimiter;
         this.scans = scans;
         this.paymentJobs = paymentJobs;
         this.outbox = outbox;
@@ -60,6 +63,12 @@ public class JobsConfig {
     @Scheduled(fixedDelayString = "${app.jobs.attachment-scan-interval:PT1M}", initialDelayString = "PT30S")
     void scanAttachments() {
         run("attachment-scan", scans::scanDue);
+    }
+
+    /** Drops expired rate-limit counters. */
+    @Scheduled(fixedDelayString = "${app.jobs.rate-limit-purge-interval:PT5M}", initialDelayString = "PT1M")
+    void purgeRateLimits() {
+        run("rate-limit-purge", rateLimiter::purge);
     }
 
     @Scheduled(fixedDelayString = "${app.jobs.outbox-interval:PT15S}", initialDelayString = "PT10S")

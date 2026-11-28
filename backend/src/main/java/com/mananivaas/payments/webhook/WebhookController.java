@@ -22,13 +22,20 @@ public class WebhookController {
     private static final int MAX_BODY = 256 * 1024;
 
     private final WebhookService service;
+    private final com.mananivaas.common.security.RateLimiter rateLimiter;
+    private final int limitPerMinute;
 
-    public WebhookController(WebhookService service) {
+    public WebhookController(WebhookService service, com.mananivaas.common.security.RateLimiter rateLimiter,
+                             @org.springframework.beans.factory.annotation.Value("${app.security.webhook-rate-limit-per-minute:600}") int limitPerMinute) {
         this.service = service;
+        this.rateLimiter = rateLimiter;
+        this.limitPerMinute = limitPerMinute;
     }
 
     @PostMapping(path = "/api/v1/webhooks/payments/{provider}", consumes = MediaType.ALL_VALUE)
     public WebhookService.ReceiveResult receive(@PathVariable String provider, @RequestBody byte[] body, HttpServletRequest request) {
+        // Generous per-IP cap before any signature work (providers retry non-2xx deliveries, so nothing is lost).
+        rateLimiter.check("webhook-ip:" + request.getRemoteAddr(), limitPerMinute);
         if (body.length > MAX_BODY) {
             throw new com.mananivaas.common.error.ApiException(org.springframework.http.HttpStatus.PAYLOAD_TOO_LARGE,
                     "WEBHOOK_TOO_LARGE", "Webhook body too large");

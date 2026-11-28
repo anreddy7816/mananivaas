@@ -1,51 +1,99 @@
 package com.mananivaas.common.security;
 
+import java.sql.Timestamp;
 import java.time.Clock;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.time.Duration;
+import java.time.Instant;
 
+import org.springframework.beans.factory.DisposableBean;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 import com.mananivaas.common.AppProperties;
 import com.mananivaas.common.error.ApiException;
+import com.mananivaas.common.util.Tokens;
+import com.zaxxer.hikari.HikariDataSource;
 
 /**
- * Fixed-window, in-memory limiter for authentication endpoints. Single-instance only: replace with
- * a shared store before horizontal scaling (ADR-0004).
+ * Rate limiter shared by all backend instances (ADR-0014), stored in PostgreSQL ({@code rate_limit_buckets}).
+ *
+ * <ul>
+ *   <li>Sliding-window estimate over per-minute counters: {@code current + previous × (unelapsed share of the minute)},
+ *       which avoids the double burst of a plain fixed window at minute boundaries.</li>
+ *   <li>Keys are stored as SHA-256 hashes (they may contain emails or mobile numbers).</li>
+ *   <li>Counters use a small dedicated connection pool with auto-commit, outside any business transaction: an increment
+ *       is never rolled back with a failed login, and a login flood cannot starve the main pool (no thread ever
+ *       waits for a second connection from the pool it already holds one of).</li>
+ * </ul>
  */
 @Component
-public class RateLimiter {
-    private static final long WINDOW_MS = 60_000;
-    private static final int MAX_KEYS = 50_000;
+public class RateLimiter implements DisposableBean {
+    static final Duration WINDOW = Duration.ofMinutes(1);
 
-    private record Window(long start, AtomicInteger count) {
-    }
-
-    private final ConcurrentHashMap<String, Window> windows = new ConcurrentHashMap<>();
+    private final HikariDataSource pool;
+    private final JdbcTemplate jdbc;
     private final Clock clock;
-    private final int limit;
+    private final int defaultLimit;
 
-    public RateLimiter(Clock clock, AppProperties props) {
+    public RateLimiter(DataSourceProperties dataSource, Clock clock, AppProperties props) {
+        this.pool = dataSource.initializeDataSourceBuilder().type(HikariDataSource.class).build();
+        pool.setPoolName("rate-limit");
+        pool.setMaximumPoolSize(4);
+        pool.setMinimumIdle(1);
+        pool.setConnectionTimeout(5_000);
+        pool.setAutoCommit(true);
+        this.jdbc = new JdbcTemplate(pool);
         this.clock = clock;
-        this.limit = props.security().authRateLimitPerMinute();
+        this.defaultLimit = props.security().authRateLimitPerMinute();
     }
 
-    /** Throws 429 when {@code key} exceeded the per-minute limit. */
+    /** Throws 429 when {@code key} exceeded the authentication limit per minute. */
     public void check(String key) {
-        long now = clock.millis();
-        if (windows.size() > MAX_KEYS) {
-            windows.entrySet().removeIf(e -> now - e.getValue().start() >= WINDOW_MS);
-        }
-        Window w = windows.compute(key, (k, existing) ->
-                existing == null || now - existing.start() >= WINDOW_MS ? new Window(now, new AtomicInteger()) : existing);
-        if (w.count().incrementAndGet() > limit) {
+        check(key, defaultLimit);
+    }
+
+    /** Throws 429 when {@code key} exceeded {@code limitPerMinute}. */
+    public void check(String key, int limitPerMinute) {
+        if (estimate(key) > limitPerMinute) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED", "Too many attempts; try again later");
         }
     }
 
+    /** Counts one hit and returns the sliding-window estimate including it. */
+    double estimate(String key) {
+        Instant now = clock.instant();
+        long windowMs = WINDOW.toMillis();
+        long startMs = Math.floorDiv(now.toEpochMilli(), windowMs) * windowMs;
+        Timestamp current = new Timestamp(startMs);
+        Timestamp previous = new Timestamp(startMs - windowMs);
+        String hash = Tokens.sha256(key);
+        Integer[] hits = jdbc.queryForObject("""
+                WITH cur AS (
+                    INSERT INTO rate_limit_buckets (key_hash, window_start, hits) VALUES (?, ?, 1)
+                    ON CONFLICT (key_hash, window_start) DO UPDATE SET hits = rate_limit_buckets.hits + 1
+                    RETURNING hits)
+                SELECT (SELECT hits FROM cur),
+                       COALESCE((SELECT hits FROM rate_limit_buckets WHERE key_hash = ? AND window_start = ?), 0)
+                """, (rs, i) -> new Integer[] {rs.getInt(1), rs.getInt(2)}, hash, current, hash, previous);
+        double elapsed = (double) (now.toEpochMilli() - startMs) / windowMs;
+        return hits[0] + hits[1] * (1.0 - elapsed);
+    }
+
+    /** Deletes counters no longer needed (anything older than the previous window). @return rows removed */
+    public int purge() {
+        return jdbc.update("DELETE FROM rate_limit_buckets WHERE window_start < ?",
+                Timestamp.from(clock.instant().minus(WINDOW.multipliedBy(3))));
+    }
+
     /** Test hook. */
     public void reset() {
-        windows.clear();
+        jdbc.update("DELETE FROM rate_limit_buckets");
+    }
+
+    @Override
+    public void destroy() {
+        pool.close();
     }
 }
