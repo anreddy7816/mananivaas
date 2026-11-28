@@ -6,14 +6,14 @@ Last updated: 2026-11-28 (M6, partial — see below). Legend: ✅ done and teste
 
 | Check | Command | Result |
 |---|---|---|
-| Backend unit tests | `./mvnw verify` (Surefire) | **75 passed**, 0 failed (incl. `RazorpayPaymentProviderTest` 7) |
-| Backend integration tests (real PostgreSQL 18 local, `TEST_DATABASE_URL`) | `./mvnw verify` (Failsafe) | **85 passed**, 0 failed (incl. `RazorpayFlowIT`, `SecuritySweepIT` 3) |
+| Backend unit tests | `./mvnw verify` (Surefire) | **80 passed**, 0 failed (incl. `TotpTest` 5 with RFC 6238 vectors) |
+| Backend integration tests (real PostgreSQL 18 local, `TEST_DATABASE_URL`) | `./mvnw verify` (Failsafe) | **88 passed**, 0 failed (incl. `MfaIT` 3 with enforcement on, `SecuritySweepIT` 3) |
 | Backend app start (dev profile, demo seed incl. M2–M5) on an empty DB | `java -jar target/*.jar` | Started; health UP; seed complete |
-| OpenAPI export | `GET /v3/api-docs` → `docs/openapi.json` | 107 paths (M1–M6) |
+| OpenAPI export | `GET /v3/api-docs` → `docs/openapi.json` | 114 paths (M1–M6 + MFA) |
 | Frontend typecheck | `npm run typecheck` | clean |
-| Frontend unit tests | `npm test` | **23 passed** |
+| Frontend unit tests | `npm test` | **25 passed** |
 | Frontend production build | `npm run build` | OK (main 531 kB / 166 kB gzip; Telugu 12 kB gzip loaded on demand; all other screens lazy-loaded) |
-| E2E (Playwright, Chromium, 360px + desktop) against live backend + dev seed | `npm run e2e` (backend with `AUTH_RATE_LIMIT_PER_MINUTE=1000`) | **28 passed**, 4 skipped by design (incl. spec §10 scenario, axe 0 violations) |
+| E2E (Playwright, Chromium, 360px + desktop) against live backend + dev seed | `npm run e2e` (backend with `AUTH_RATE_LIMIT_PER_MINUTE=1000`) | **28 passed**, 10 skipped by design (incl. spec §10 scenario, axe 0 violations); MFA spec (opt-in, `E2E_MFA=1`, backend `MFA_ENFORCED=true`): **3 passed** |
 | Backup/restore drill | `infra/backup/drill.sh` on the dev DB | **Passed**: 82 fingerprint lines identical; backup 8 s, restore 9 s; tampered file and wrong passphrase refused |
 | Docker Compose / Testcontainers | — | **Not executed**: Docker is not installed on this machine. Dockerfiles, compose and CI are untested. |
 
@@ -147,8 +147,12 @@ port 5433 used for integration tests (CI uses Testcontainers `postgres:16-alpine
   executed and passed
 - ✅ **Staging prepared** (`infra/staging/`, `docs/deployment.md`): compose with secrets files, env template, Razorpay
   sandbox setup and webhook events, CSP verification step, backup schedule, incident restore, rollback, monitoring
+- ✅ **Admin MFA** (ADR-0012, `V7__mfa.sql`): TOTP with any authenticator app, enforced for super admin, society admin and
+  treasurer (403 `MFA_REQUIRED`; UI sends them to set-up first); password then code at sign-in (single-use, attempt-limited
+  challenge); replay-proof steps; 10 one-time recovery codes; secrets AES-256-GCM encrypted with a configured key; platform
+  reset for lost devices; all changes audited. Verified in a real browser with enforcement on.
 - ⬜ Owner/external: run a real Razorpay **test-mode** account end to end (keys, webhook, settlement), staging deployment
-  (hosting, domain, credentials), independent security review/pen test, admin MFA
+  (hosting, domain, credentials), independent security review/pen test
 
 ## M7–M8
 - ⬜ M7–M8 owner-gated (live KYC/consent, controlled pilot, paid validation)

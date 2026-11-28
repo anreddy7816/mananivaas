@@ -52,6 +52,29 @@
         }
       }
     },
+    "/api/v1/platform/mfa-resets": {
+      "post": {
+        "tags": [
+          "mfa-controller"
+        ],
+        "operationId": "platformReset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/platform/gateway-accounts/{apartmentId}/{id}/activate": {
       "post": {
         "tags": [
@@ -178,6 +201,119 @@
         }
       }
     },
+    "/api/v1/me/mfa/setup": {
+      "post": {
+        "tags": [
+          "mfa-controller"
+        ],
+        "operationId": "setup",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Setup"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/mfa/recovery-codes": {
+      "post": {
+        "tags": [
+          "mfa-controller"
+        ],
+        "operationId": "regenerate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/mfa/enable": {
+      "post": {
+        "tags": [
+          "mfa-controller"
+        ],
+        "operationId": "enable",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnableResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/mfa/disable": {
+      "post": {
+        "tags": [
+          "mfa-controller"
+        ],
+        "operationId": "disable",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisableRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/auth/refresh": {
       "post": {
         "tags": [
@@ -258,6 +394,36 @@
         "responses": {
           "200": {
             "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/mfa/verify": {
+      "post": {
+        "tags": [
+          "mfa-controller"
+        ],
+        "operationId": "verify",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -4165,6 +4331,26 @@
         }
       }
     },
+    "/api/v1/me/mfa": {
+      "get": {
+        "tags": [
+          "mfa-controller"
+        ],
+        "operationId": "status_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/dev/mailbox": {
       "get": {
         "tags": [
@@ -5668,6 +5854,19 @@
           }
         }
       },
+      "ResetRequest": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "identifier"
+        ]
+      },
       "ActivateRequest": {
         "type": "object",
         "properties": {
@@ -5799,9 +5998,63 @@
           }
         }
       },
-      "TokenResponse": {
+      "PasswordRequest": {
         "type": "object",
         "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "password"
+        ]
+      },
+      "Setup": {
+        "type": "object",
+        "properties": {
+          "secret": {
+            "type": "string"
+          },
+          "otpauthUri": {
+            "type": "string"
+          }
+        }
+      },
+      "CodeRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[0-9]{6}$"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "RecoveryCodesResponse": {
+        "type": "object",
+        "properties": {
+          "recoveryCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "EnableResponse": {
+        "type": "object",
+        "properties": {
+          "recoveryCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "accessToken": {
             "type": "string"
           },
@@ -5814,18 +6067,45 @@
           }
         }
       },
-      "ResetRequest": {
+      "DisableRequest": {
         "type": "object",
         "properties": {
-          "identifier": {
+          "password": {
             "type": "string",
-            "maxLength": 254,
+            "maxLength": 128,
             "minLength": 0
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[0-9]{6}$"
           }
         },
         "required": [
-          "identifier"
+          "code",
+          "password"
         ]
+      },
+      "TokenResponse": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "tokenType": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mfaRequired": {
+            "type": "boolean"
+          },
+          "mfaToken": {
+            "type": "string"
+          }
+        }
       },
       "ResetConfirm": {
         "type": "object",
@@ -5844,6 +6124,28 @@
         "required": [
           "newPassword",
           "token"
+        ]
+      },
+      "VerifyRequest": {
+        "type": "object",
+        "properties": {
+          "mfaToken": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          },
+          "recoveryCode": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "mfaToken"
         ]
       },
       "LoginRequest": {
@@ -8374,6 +8676,9 @@
           },
           "remindersOptOut": {
             "type": "boolean"
+          },
+          "mfa": {
+            "$ref": "#/components/schemas/Status"
           }
         }
       },
@@ -8413,6 +8718,28 @@
             "items": {
               "$ref": "#/components/schemas/FlatRef"
             }
+          }
+        }
+      },
+      "Status": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "enabledAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "satisfied": {
+            "type": "boolean"
+          },
+          "recoveryCodesRemaining": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },

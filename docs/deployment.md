@@ -17,6 +17,8 @@ Status: prepared in M6, **not executed** — deploying needs the owner's hosting
 6. Check: `curl -fsS https://<host>/actuator/health` → `{"status":"UP"}`; `/actuator/info` must be 403; the API docs
    must be off; response headers include CSP, `X-Frame-Options: DENY`, `nosniff` on `/`, `/assets/*` and `/sw.js`.
 7. Set `APP_BOOTSTRAP_SUPER_ADMIN_EMAIL` once to receive the platform admin's password-reset email, then remove it.
+8. Admin MFA is enforced (ADR-0012): the platform admin sets up an authenticator app at first sign-in and stores the
+   recovery codes offline. `app.mfa.encryption-key` must be set in `app_secrets.yml` and backed up in the secret manager.
 
 Flyway migrates the schema on start. Use a separate least-privilege database role for the application once
 migrations are applied (spec §8); the compose file uses the owner role for simplicity.

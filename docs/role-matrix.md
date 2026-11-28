@@ -53,7 +53,11 @@ Roles are per society membership; a user may hold several roles in one society a
 
 **SUPER_ADMIN** (platform attribute, not a membership): onboard societies, suspend/reactivate, list operational
 metadata (name, code, status, flat count), list payment provider links and activate a real provider link after confirming
-KYC and direct settlement (M6). **No** access to any tenant route unless separately invited as a member.
+KYC and direct settlement (M6), reset a user's two-step verification after out-of-band identity checks.
+
+**Two-step verification (ADR-0012):** SUPER_ADMIN, APARTMENT_ADMIN and TREASURER must sign in with an authenticator
+code before any privileged route (403 `MFA_REQUIRED` otherwise); RESIDENT may opt in. Every user manages their own MFA
+under `/api/v1/me/mfa`. **No** access to any tenant route unless separately invited as a member.
 
 Response rules: no membership in the society → `404 TENANT_NOT_FOUND`; member without permission → `403 PERMISSION_DENIED`;
 resident requesting a neighbour's flat → `404 FLAT_NOT_FOUND`. Suspended society → reads allowed, writes `403 TENANT_SUSPENDED`.

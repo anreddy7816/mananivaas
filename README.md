@@ -10,8 +10,8 @@ bank statement reconciliation) and M4 (expenses with maker-checker, water tanker
 lock/publish/reopen versions, CSV/PDF exports) and M5 (bilingual notices, deduplicated dues reminders with opt-out, installable PWA,
 axe-clean accessibility, the full spec §10 end-to-end scenario) are implemented and tested. M6 adds a Razorpay **sandbox**
 adapter (test-mode keys only), a security review (`docs/security-review-m6.md`), an executed backup/restore drill and a
-prepared staging setup (`docs/deployment.md`); the staging deployment, a real Razorpay test account run, admin MFA and an
-independent security review are still open. M7–M8 need owner approval.
+prepared staging setup (`docs/deployment.md`); admin MFA (TOTP, ADR-0012) is enforced for admins, treasurers and platform
+operators. The staging deployment, a real Razorpay test account run and an independent security review are still open. M7–M8 need owner approval.
 See `IMPLEMENTATION_STATUS.md`. No real payment provider is integrated; none will be without owner approval —
 the mock gateway is enabled only in the `dev`/`test` profiles and moves no real money.
 

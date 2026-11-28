@@ -46,7 +46,7 @@ certification (spec §8); an external review is still required before live payme
 
 | # | Item | Severity | Note |
 |---|---|---|---|
-| A | Admin MFA is not implemented (spec §8 requires it before production) | **High** | TOTP for APARTMENT_ADMIN/TREASURER/SUPER_ADMIN before M7 |
+| A | ~~Admin MFA is not implemented~~ — **closed 2026-11-28** (ADR-0012: TOTP enforced for admins, treasurers, super admins) | ~~High~~ | `MfaIT`, opt-in E2E; set `MFA_ENCRYPTION_KEY` per environment |
 | B | No malware scanning of uploads (status stays NOT_SCANNED) | Medium | integrate a scanner (e.g. ClamAV sidecar) before residents can see shared files in production |
 | C | Rate limiter is in-process (per instance) and the webhook endpoint relies on the reverse proxy for rate limiting | Medium | shared limiter (DB/Redis) or proxy limits; document proxy config |
 | D | Razorpay Checkout CSP frame hosts are not documented by Razorpay | Low | confirm in sandbox via CSP violation reports (`docs/deployment.md` §2.8) |
