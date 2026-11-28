@@ -277,7 +277,11 @@
       "MFA_NOT_ENABLED": "Two-step verification is off.",
       "MFA_RESET_SELF": "Use your own security settings to change your two-step verification.",
       "PASSWORD_INCORRECT": "The password is not correct.",
-      "USER_NOT_FOUND": "No user with that email or mobile number."
+      "USER_NOT_FOUND": "No user with that email or mobile number.",
+      "FILE_SCAN_PENDING": "This file is still being checked for viruses. Try again shortly.",
+      "FILE_SCAN_FAILED": "This file could not be checked for viruses. Ask an administrator to check it again.",
+      "FILE_QUARANTINED": "This file contained a virus and was deleted.",
+      "INVALID_SCAN_STATE": "Only files whose virus check failed can be checked again."
     }
   },
   "status": {
@@ -700,7 +704,13 @@
     "shareWithResidents": "Share with residents",
     "makePrivate": "Make private",
     "exportCsv": "Export this month (CSV)",
-    "exportPdf": "Export this month (PDF)"
+    "exportPdf": "Export this month (PDF)",
+    "scan": {
+      "NOT_SCANNED": "Checking for viruses… refresh in a moment.",
+      "INFECTED": "Blocked: a virus was found and the file was deleted. Upload a clean copy.",
+      "SCAN_FAILED": "The virus check could not be completed. The file is held until it passes.",
+      "retry": "Check again"
+    }
   },
   "water": {
     "title": "Water tankers",

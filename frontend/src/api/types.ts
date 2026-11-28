@@ -523,8 +523,10 @@ export interface AttachmentInfo {
   sizeBytes: number;
   checksum: string;
   visibility: 'PRIVATE' | 'RESIDENTS';
-  scanStatus: 'NOT_SCANNED' | 'CLEAN' | 'INFECTED';
+  scanStatus: 'NOT_SCANNED' | 'CLEAN' | 'INFECTED' | 'SCAN_FAILED';
   createdAt: string;
+  /** Server decides: passed the virus check (or checking is off in this environment). */
+  downloadable: boolean;
 }
 
 export interface Expense {

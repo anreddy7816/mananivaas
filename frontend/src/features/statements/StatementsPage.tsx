@@ -243,7 +243,7 @@ export function SnapshotView({ snapshot: s, attachments }: { snapshot: Statement
                   <td className="num"><Money value={e.paidInPeriod} /></td>
                   {attachments && (
                     <td>
-                      {(attachments[e.id] ?? []).map((a) => (
+                      {(attachments[e.id] ?? []).filter((a) => a.downloadable).map((a) => (
                         <button key={a.id} type="button" className="link-button" onClick={async () => {
                           setError(null);
                           try { await download(`${base}/attachments/${a.id}`, a.fileName); } catch (err) { setError(err); }

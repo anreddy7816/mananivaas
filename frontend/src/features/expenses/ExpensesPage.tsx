@@ -378,6 +378,10 @@ function Attachments({ expense, onChange }: { expense: Expense; onChange: () => 
     },
     onSuccess: onChange,
   });
+  const rescan = useMutation({
+    mutationFn: (id: string) => api(`${base}/attachments/${id}/rescan`, { method: 'POST' }),
+    onSuccess: onChange,
+  });
   const visibility = useMutation({
     mutationFn: ({ id, v }: { id: string; v: 'PRIVATE' | 'RESIDENTS' }) =>
       api(`${base}/attachments/${id}`, { method: 'PATCH', body: JSON.stringify({ visibility: v }) }),
@@ -392,13 +396,28 @@ function Attachments({ expense, onChange }: { expense: Expense; onChange: () => 
         {expense.attachments.map((a) => (
           <li key={a.id} className="card">
             <div className="card-head">
-              <button type="button" className="link-button" onClick={async () => {
-                setError(null);
-                try { await download(`${base}/attachments/${a.id}`, a.fileName); } catch (err) { setError(err); }
-              }}>{a.fileName}</button>
+              {a.downloadable ? (
+                <button type="button" className="link-button" onClick={async () => {
+                  setError(null);
+                  try { await download(`${base}/attachments/${a.id}`, a.fileName); } catch (err) { setError(err); }
+                }}>{a.fileName}</button>
+              ) : (
+                <span>{a.fileName}</span>
+              )}
               <span className="badge badge-muted">{t(`expenses.visibility.${a.visibility}`)}</span>
             </div>
-            {isAdmin(membership) && (
+            {!a.downloadable && (
+              <p className={a.scanStatus === 'INFECTED' ? 'alert alert-error' : 'hint'} role="status">
+                {t(`expenses.scan.${a.scanStatus}`)}
+              </p>
+            )}
+            {a.scanStatus === 'SCAN_FAILED' && (
+              <button type="button" className="btn btn-secondary btn-small" disabled={rescan.isPending}
+                      onClick={() => rescan.mutate(a.id)}>
+                {t('expenses.scan.retry')}
+              </button>
+            )}
+            {isAdmin(membership) && a.scanStatus !== 'INFECTED' && (
               <button type="button" className="btn btn-secondary btn-small" disabled={visibility.isPending}
                       onClick={() => visibility.mutate({ id: a.id, v: a.visibility === 'PRIVATE' ? 'RESIDENTS' : 'PRIVATE' })}>
                 {a.visibility === 'PRIVATE' ? t('expenses.shareWithResidents') : t('expenses.makePrivate')}
@@ -414,7 +433,7 @@ function Attachments({ expense, onChange }: { expense: Expense; onChange: () => 
                  onChange={(ev) => { const f = ev.target.files?.[0]; if (f) upload.mutate(f); ev.target.value = ''; }} />
         </div>
       )}
-      <ErrorMessage error={upload.error ?? visibility.error ?? error} />
+      <ErrorMessage error={upload.error ?? visibility.error ?? rescan.error ?? error} />
     </div>
   );
 }
