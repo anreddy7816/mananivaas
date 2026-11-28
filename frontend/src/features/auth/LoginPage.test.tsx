@@ -94,4 +94,54 @@ describe('LoginPage', () => {
     expect(screen.getByText('A-101')).toBeInTheDocument();
     expect(window.localStorage.getItem('tok')).toBeNull();
   });
+  it('asks for the authenticator code when two-step verification is on', async () => {
+    const me = {
+      id: 'u1', fullName: 'Demo Resident', email: 'r@x.test', mobile: null, locale: 'en-IN', superAdmin: false, remindersOptOut: false,
+      memberships: [{ apartmentId: 'apt-1', apartmentName: 'Green View', apartmentCode: 'GV', apartmentStatus: 'ACTIVE',
+        roles: ['RESIDENT'], flats: [{ flatId: 'f1', label: 'A-101' }] }],
+      mfa: { enabled: true, enabledAt: null, required: false, satisfied: true, recoveryCodesRemaining: 10 },
+    };
+    let verifyBody: unknown = null;
+    fetchMock.mockImplementation((url: string, init?: RequestInit) => {
+      if (url === '/api/v1/auth/refresh') return Promise.resolve(jsonResponse(401, { code: 'AUTH_SESSION_INVALID' }));
+      if (url === '/api/v1/auth/login') return Promise.resolve(jsonResponse(200, { mfaRequired: true, mfaToken: 'challenge-1' }));
+      if (url === '/api/v1/auth/mfa/verify') {
+        verifyBody = JSON.parse(String(init?.body));
+        return Promise.resolve(jsonResponse(200, { accessToken: 'tok2', tokenType: 'Bearer', expiresIn: 900 }));
+      }
+      if (url === '/api/v1/me') return Promise.resolve(jsonResponse(200, me));
+      return Promise.reject(new Error('unexpected ' + url));
+    });
+    renderAt('/login');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('Email or mobile number'), 'r@x.test');
+    await user.type(screen.getByLabelText('Password'), 'Correct-Horse-9');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('heading', { name: 'Enter your code' })).toBeInTheDocument();
+    await user.type(screen.getByLabelText('6-digit code'), '12345');
+    await user.click(screen.getByRole('button', { name: 'Verify' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Enter the 6 digits');
+    await user.type(screen.getByLabelText('6-digit code'), '6');
+    await user.click(screen.getByRole('button', { name: 'Verify' }));
+    expect(await screen.findByRole('heading', { name: 'My home' })).toBeInTheDocument();
+    expect(verifyBody).toEqual({ mfaToken: 'challenge-1', code: '123456' });
+  });
+
+  it('sends an admin without two-step verification to set it up first', async () => {
+    const me = {
+      id: 'u2', fullName: 'Demo Admin', email: 'a@x.test', mobile: null, locale: 'en-IN', superAdmin: false, remindersOptOut: false,
+      memberships: [{ apartmentId: 'apt-1', apartmentName: 'Green View', apartmentCode: 'GV', apartmentStatus: 'ACTIVE',
+        roles: ['APARTMENT_ADMIN'], flats: [] }],
+      mfa: { enabled: false, enabledAt: null, required: true, satisfied: false, recoveryCodesRemaining: 0 },
+    };
+    fetchMock.mockImplementation((url: string) => {
+      if (url === '/api/v1/auth/refresh') return Promise.resolve(jsonResponse(200, { accessToken: 'tok', tokenType: 'Bearer', expiresIn: 900 }));
+      if (url === '/api/v1/me') return Promise.resolve(jsonResponse(200, me));
+      return Promise.reject(new Error('unexpected ' + url));
+    });
+    renderAt('/s/apt-1/admin/dashboard');
+    expect(await screen.findByRole('heading', { name: 'Two-step verification' })).toBeInTheDocument();
+    expect(screen.getByText(/needs two-step verification/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Password')).toBeInTheDocument();
+  });
 });

@@ -10,7 +10,11 @@ interface AuthState {
   status: Status;
   me: Me | null;
   sessionExpired: boolean;
-  signIn: (identifier: string, password: string) => Promise<Me>;
+  /** Resolves to the signed-in user, or to `{ mfaToken }` when an authenticator code is needed next. */
+  signIn: (identifier: string, password: string) => Promise<Me | { mfaToken: string }>;
+  completeMfa: (mfaToken: string, factor: client.SecondFactor) => Promise<Me>;
+  /** Adopts a new access token issued by the server (e.g. after enabling MFA) and reloads the user. */
+  adoptToken: (accessToken: string) => Promise<Me>;
   completeInvite: (token: string, password?: string) => Promise<{ me: Me; apartmentId: string }>;
   signOut: () => Promise<void>;
   reloadMe: () => Promise<Me | null>;
@@ -67,7 +71,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sessionExpired,
       signIn: async (identifier, password) => {
         queryClient.clear();
-        await client.login(identifier, password);
+        const mfaToken = await client.login(identifier, password);
+        if (mfaToken) return { mfaToken };
+        return loadMe();
+      },
+      completeMfa: async (mfaToken, factor) => {
+        await client.verifyMfa(mfaToken, factor);
+        return loadMe();
+      },
+      adoptToken: async (accessToken) => {
+        client.setAccessToken(accessToken);
+        queryClient.clear();
         return loadMe();
       },
       completeInvite: async (token, password) => {

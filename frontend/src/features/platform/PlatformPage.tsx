@@ -5,6 +5,7 @@ import { api } from '../../api/client';
 import type { Page, PlatformApartment } from '../../api/types';
 import { Empty, ErrorMessage, Field, Loading, Pager } from '../../components/common';
 import { GatewayLinks } from './GatewayLinks';
+import { MfaReset } from './MfaReset';
 
 export function PlatformPage() {
   const { t } = useTranslation();
@@ -85,6 +86,7 @@ export function PlatformPage() {
         </button>
       </form>
       <GatewayLinks />
+      <MfaReset />
     </section>
   );
 }

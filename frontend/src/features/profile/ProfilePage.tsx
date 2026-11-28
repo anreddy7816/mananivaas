@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { api } from '../../api/client';
 import type { Me } from '../../api/types';
 import { useAuth } from '../../auth/AuthContext';
@@ -39,6 +40,11 @@ export function ProfilePage() {
         <p className="hint">{t('profile.optOutHint')}</p>
         {saved && <p className="alert alert-ok" role="status">{t('app.saved')}</p>}
         <ErrorMessage error={save.error} />
+      </div>
+      <div className="panel">
+        <h2>{t('mfa.title')}</h2>
+        <p>{t(me.mfa?.enabled ? 'mfa.statusOn' : 'mfa.statusOff')}</p>
+        <Link to="/security" className="btn btn-secondary">{t('mfa.manage')}</Link>
       </div>
       <div className="panel">
         <h2>{t('profile.install')}</h2>

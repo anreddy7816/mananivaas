@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { Layout } from './components/Layout';
@@ -25,6 +25,7 @@ const SettingsPage = lazy(() => import('./features/admin/SettingsAuditPages').th
 const AuditPage = lazy(() => import('./features/admin/SettingsAuditPages').then((m) => ({ default: m.AuditPage })));
 const PlatformPage = lazy(() => import('./features/platform/PlatformPage').then((m) => ({ default: m.PlatformPage })));
 const NoticesPage = lazy(() => import('./features/notices/NoticesPage').then((m) => ({ default: m.NoticesPage })));
+const SecurityPage = lazy(() => import('./features/profile/SecurityPage').then((m) => ({ default: m.SecurityPage })));
 const ProfilePage = lazy(() => import('./features/profile/ProfilePage').then((m) => ({ default: m.ProfilePage })));
 const ResidentPayPage = lazy(() => import('./features/payments/ResidentPayPage').then((m) => ({ default: m.ResidentPayPage })));
 const MockCheckoutPage = lazy(() => import('./features/payments/MockCheckoutPage').then((m) => ({ default: m.MockCheckoutPage })));
@@ -56,9 +57,12 @@ export function createQueryClient() {
 }
 
 function RequireAuth({ children }: { children: ReactNode }) {
-  const { status } = useAuth();
+  const { status, me } = useAuth();
+  const location = useLocation();
   if (status === 'loading') return <Loading />;
   if (status === 'anonymous') return <Navigate to="/login" replace />;
+  // Admin MFA (spec §8): privileged users without a verified session must set up two-step verification first.
+  if (me?.mfa?.required && !me.mfa.satisfied && location.pathname !== '/security') return <Navigate to="/security" replace />;
   return <>{children}</>;
 }
 
@@ -87,6 +91,7 @@ export function AppRoutes() {
         <Route path="/select" element={<SelectSocietyPage />} />
         <Route path="/platform" element={<Lazy><PlatformPage /></Lazy>} />
         <Route path="/profile" element={<Lazy><ProfilePage /></Lazy>} />
+        <Route path="/security" element={<Lazy><SecurityPage /></Lazy>} />
         <Route path="/s/:apartmentId">
           <Route index element={<SocietyIndex />} />
           <Route path="resident/home" element={<ResidentHomePage />} />

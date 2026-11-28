@@ -189,3 +189,28 @@ table.compact td { padding: 0.4rem 0; border-bottom: 1px solid var(--c-border); 
 .notice-body { white-space: pre-wrap; }
 .card h3 { margin: 0; font-size: 1.05rem; }
 .table-wrap:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+
+/* Text-style button (e.g. "use a recovery code"); keeps button semantics with link look. */
+.btn-link {
+  background: none;
+  border: none;
+  padding: 0.25rem 0;
+  color: var(--c-primary);
+  text-decoration: underline;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.code-list {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 1.05rem;
+  columns: 2;
+  list-style: none;
+  padding: 0;
+}
+
+.secret-key {
+  font-family: ui-monospace, Consolas, monospace;
+  word-break: break-all;
+  font-size: 1.05rem;
+}

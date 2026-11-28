@@ -93,10 +93,23 @@ export async function api<T>(path: string, init: RequestInit = {}, retry = true)
   return (type.includes('json') ? res.json() : res.text()) as Promise<T>;
 }
 
-export async function login(identifier: string, password: string): Promise<void> {
-  const body = await api<{ accessToken: string }>('/api/v1/auth/login', {
+/** Returns null when signed in, or the challenge token when a second step (authenticator code) is needed. */
+export async function login(identifier: string, password: string): Promise<string | null> {
+  const body = await api<{ accessToken?: string; mfaRequired?: boolean; mfaToken?: string }>('/api/v1/auth/login', {
     method: 'POST',
     body: JSON.stringify({ identifier, password }),
+  });
+  if (body.mfaRequired && body.mfaToken) return body.mfaToken;
+  accessToken = body.accessToken ?? null;
+  return null;
+}
+
+export type SecondFactor = { code: string } | { recoveryCode: string };
+
+export async function verifyMfa(mfaToken: string, factor: SecondFactor): Promise<void> {
+  const body = await api<{ accessToken: string }>('/api/v1/auth/mfa/verify', {
+    method: 'POST',
+    body: JSON.stringify({ mfaToken, ...factor }),
   });
   accessToken = body.accessToken;
 }

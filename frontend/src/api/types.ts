@@ -27,6 +27,16 @@ export interface Me {
   superAdmin: boolean;
   memberships: MembershipView[];
   remindersOptOut: boolean;
+  /** Two-step verification. `required && !satisfied`: the user must enrol / verify before admin work. */
+  mfa: MfaStatus;
+}
+
+export interface MfaStatus {
+  enabled: boolean;
+  enabledAt: string | null;
+  required: boolean;
+  satisfied: boolean;
+  recoveryCodesRemaining: number;
 }
 
 export interface Flat {
