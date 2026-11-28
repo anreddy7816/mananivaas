@@ -36,7 +36,7 @@ export function BillingSettingsPage() {
       <ErrorMessage error={rules.error} onRetry={() => rules.refetch()} />
       {rules.data && rules.data.length === 0 && <Empty>{t('billing.noRules')}</Empty>}
       {rules.data && rules.data.length > 0 && (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table>
             <thead>
               <tr>

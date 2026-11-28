@@ -59,7 +59,7 @@ export function FlatsPage() {
       <ErrorMessage error={flats.error} onRetry={() => flats.refetch()} />
       {flats.data && flats.data.items.length === 0 && <Empty />}
       {flats.data && flats.data.items.length > 0 && (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table>
             <thead>
               <tr>

@@ -1,7 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from './en-IN.json';
-import te from './te-IN.json';
 
 export const SUPPORTED_LOCALES = ['en-IN', 'te-IN'] as const;
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
@@ -43,15 +42,31 @@ export function rememberLocale(locale: SupportedLocale) {
     // ignore
   }
   document.documentElement.lang = locale;
-  void i18n.changeLanguage(locale);
+  void loadLocale(locale).then(() => i18n.changeLanguage(locale));
+}
+
+/**
+ * English is bundled (it is also the fallback); Telugu is fetched on first use so English-only users
+ * do not download it, which keeps the initial bundle small.
+ */
+export async function loadLocale(locale: SupportedLocale): Promise<void> {
+  if (locale === 'te-IN' && !i18n.hasResourceBundle('te-IN', 'translation')) {
+    const te = (await import('./te-IN.json')).default;
+    i18n.addResourceBundle('te-IN', 'translation', te, true, true);
+  }
 }
 
 void i18n.use(initReactI18next).init({
-  resources: { 'en-IN': { translation: en }, 'te-IN': { translation: te } },
-  lng: initialLocale(),
+  resources: { 'en-IN': { translation: en } },
+  lng: 'en-IN',
   fallbackLng: 'en-IN',
   interpolation: { escapeValue: false }, // React escapes
   returnNull: false,
 });
+
+const startLocale = initialLocale();
+if (startLocale !== 'en-IN') {
+  void loadLocale(startLocale).then(() => i18n.changeLanguage(startLocale));
+}
 
 export default i18n;

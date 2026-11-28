@@ -89,7 +89,7 @@ export function DashboardPage() {
               {t('dashboard.noAccounts')} <Link to={`/s/${apartmentId}/admin/accounts`}>{t('accounts.title')}</Link>
             </p>
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap" tabIndex={0}>
               <table>
                 <thead>
                   <tr>

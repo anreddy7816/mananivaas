@@ -8,6 +8,7 @@ import { Empty, ErrorMessage, Loading } from '../../components/common';
 import { useMembership } from '../../components/Layout';
 import { formatDate } from '../../lib/format';
 import { isZero, Money, StatusBadge, useApiBase } from '../billing/shared';
+import { PublishedNotices } from '../notices/NoticesPage';
 
 /**
  * Screen 2 (/resident/home): each of the resident's flats with its real dues, oldest due date and arrears,
@@ -72,6 +73,9 @@ export function ResidentHomePage() {
       )}
       {dues.isLoading && <Loading />}
       <ErrorMessage error={dues.error} onRetry={() => dues.refetch()} />
+      <h2>{t('notices.title')}</h2>
+      <PublishedNotices limit={3} />
+      <Link to={`/s/${apartmentId}/notices`}>{t('notices.seeAll')}</Link>
       <p className="hint">{t('resident.howToPay')}</p>
       <Link className="btn btn-secondary" to={`/s/${apartmentId}/resident/payments`}>{t('resident.history')}</Link>
     </section>

@@ -7,11 +7,6 @@ import { LoginPage } from './features/auth/LoginPage';
 import { AcceptInvitePage, ForgotPasswordPage, ResetPasswordPage } from './features/auth/PasswordPages';
 import { SelectSocietyPage, SocietyIndex } from './features/society/SocietyPages';
 import { ResidentHomePage } from './features/resident/ResidentHomePage';
-import { FlatsPage } from './features/admin/FlatsPage';
-import { MembersPage } from './features/admin/MembersPage';
-import { ImportPage } from './features/admin/ImportPage';
-import { AuditPage, SettingsPage } from './features/admin/SettingsAuditPages';
-import { PlatformPage } from './features/platform/PlatformPage';
 import { lazy, Suspense } from 'react';
 
 // Staff billing screens are split out of the initial bundle (residents and the login page never load them).
@@ -23,6 +18,14 @@ const InvoiceDetailPage = lazy(() => import('./features/billing/InvoicesPage').t
 const AccountsPage = lazy(() => import('./features/billing/AccountsPage').then((m) => ({ default: m.AccountsPage })));
 const BillingSettingsPage = lazy(() => import('./features/billing/BillingSettingsPage').then((m) => ({ default: m.BillingSettingsPage })));
 const ResidentPaymentsPage = lazy(() => import('./features/resident/ResidentPaymentsPage').then((m) => ({ default: m.ResidentPaymentsPage })));
+const FlatsPage = lazy(() => import('./features/admin/FlatsPage').then((m) => ({ default: m.FlatsPage })));
+const MembersPage = lazy(() => import('./features/admin/MembersPage').then((m) => ({ default: m.MembersPage })));
+const ImportPage = lazy(() => import('./features/admin/ImportPage').then((m) => ({ default: m.ImportPage })));
+const SettingsPage = lazy(() => import('./features/admin/SettingsAuditPages').then((m) => ({ default: m.SettingsPage })));
+const AuditPage = lazy(() => import('./features/admin/SettingsAuditPages').then((m) => ({ default: m.AuditPage })));
+const PlatformPage = lazy(() => import('./features/platform/PlatformPage').then((m) => ({ default: m.PlatformPage })));
+const NoticesPage = lazy(() => import('./features/notices/NoticesPage').then((m) => ({ default: m.NoticesPage })));
+const ProfilePage = lazy(() => import('./features/profile/ProfilePage').then((m) => ({ default: m.ProfilePage })));
 const ResidentPayPage = lazy(() => import('./features/payments/ResidentPayPage').then((m) => ({ default: m.ResidentPayPage })));
 const MockCheckoutPage = lazy(() => import('./features/payments/MockCheckoutPage').then((m) => ({ default: m.MockCheckoutPage })));
 const OrderStatusPage = lazy(() => import('./features/payments/OrderStatusPage').then((m) => ({ default: m.OrderStatusPage })));
@@ -82,7 +85,8 @@ export function AppRoutes() {
       <Route path="/invite" element={<AcceptInvitePage />} />
       <Route element={<RequireAuth><Layout /></RequireAuth>}>
         <Route path="/select" element={<SelectSocietyPage />} />
-        <Route path="/platform" element={<PlatformPage />} />
+        <Route path="/platform" element={<Lazy><PlatformPage /></Lazy>} />
+        <Route path="/profile" element={<Lazy><ProfilePage /></Lazy>} />
         <Route path="/s/:apartmentId">
           <Route index element={<SocietyIndex />} />
           <Route path="resident/home" element={<ResidentHomePage />} />
@@ -103,11 +107,13 @@ export function AppRoutes() {
           <Route path="statements" element={<Lazy><StatementsPage /></Lazy>} />
           <Route path="resident/expenses" element={<Lazy><ResidentExpensesPage /></Lazy>} />
           <Route path="admin/billing" element={<Lazy><BillingSettingsPage /></Lazy>} />
-          <Route path="admin/flats" element={<FlatsPage />} />
-          <Route path="admin/members" element={<MembersPage />} />
-          <Route path="admin/import" element={<ImportPage />} />
-          <Route path="admin/audit" element={<AuditPage />} />
-          <Route path="settings" element={<SettingsPage />} />
+          <Route path="admin/flats" element={<Lazy><FlatsPage /></Lazy>} />
+          <Route path="admin/members" element={<Lazy><MembersPage /></Lazy>} />
+          <Route path="admin/import" element={<Lazy><ImportPage /></Lazy>} />
+          <Route path="admin/audit" element={<Lazy><AuditPage /></Lazy>} />
+          <Route path="settings" element={<Lazy><SettingsPage /></Lazy>} />
+          <Route path="notices" element={<Lazy><NoticesPage /></Lazy>} />
+          <Route path="profile" element={<Lazy><ProfilePage /></Lazy>} />
         </Route>
       </Route>
       <Route path="/" element={<Home />} />

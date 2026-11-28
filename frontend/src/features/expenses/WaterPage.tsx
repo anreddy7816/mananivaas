@@ -53,7 +53,7 @@ export function WaterPage() {
         </dl>
       )}
       {s && s.suppliers.length > 0 && (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table>
             <caption>{t('water.bySupplier')}</caption>
             <thead>
@@ -83,7 +83,7 @@ export function WaterPage() {
       <ErrorMessage error={deliveries.error} />
       {deliveries.data && deliveries.data.length === 0 && <Empty>{t('water.none')}</Empty>}
       {deliveries.data && deliveries.data.length > 0 && (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table>
             <thead>
               <tr>

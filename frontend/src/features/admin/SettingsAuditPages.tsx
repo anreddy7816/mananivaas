@@ -29,7 +29,8 @@ export function SettingsPage() {
       api<Settings>(url, {
         method: 'PATCH',
         body: JSON.stringify({ name: s.name, address: s.address, defaultLocale: s.defaultLocale,
-          paymentMakerChecker: s.paymentMakerChecker, expenseMakerChecker: s.expenseMakerChecker, version: s.version }),
+          paymentMakerChecker: s.paymentMakerChecker, expenseMakerChecker: s.expenseMakerChecker,
+          remindersEnabled: s.remindersEnabled, reminderOffsets: s.reminderOffsets, version: s.version }),
       }),
     onSuccess: (s) => {
       qc.setQueryData(['settings', apartmentId], s);
@@ -70,6 +71,14 @@ export function SettingsPage() {
                    onChange={(e) => setForm({ ...form, expenseMakerChecker: e.target.checked })} />
             <span>{t('settings.expenseMakerChecker')}</span>
           </label>
+          <label className="checkbox">
+            <input type="checkbox" checked={form.remindersEnabled} disabled={!editable}
+                   onChange={(e) => setForm({ ...form, remindersEnabled: e.target.checked })} />
+            <span>{t('settings.remindersEnabled')}</span>
+          </label>
+          <Field label={t('settings.reminderOffsets')} value={form.reminderOffsets} disabled={!editable || !form.remindersEnabled}
+                 hint={t('settings.reminderOffsetsHint')} pattern="^-?[0-9]{1,2}(,-?[0-9]{1,2}){0,5}$"
+                 onChange={(e) => setForm({ ...form, reminderOffsets: e.target.value.replace(/\s/g, '') })} />
           {editable && <button className="btn btn-primary" disabled={save.isPending}>{t('app.save')}</button>}
         </form>
       )}
@@ -100,7 +109,7 @@ export function AuditPage() {
       <ErrorMessage error={events.error} onRetry={() => events.refetch()} />
       {events.data?.items.length === 0 && <Empty />}
       {events.data && events.data.items.length > 0 && (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table>
             <thead>
               <tr>

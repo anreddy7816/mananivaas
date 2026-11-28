@@ -91,7 +91,7 @@ export function ImportPage() {
                       onClick={() => download(`${base}/${preview.importId}/errors.csv`, `import-errors.csv`)}>
                 {t('import.downloadErrors')}
               </button>
-              <div className="table-wrap">
+              <div className="table-wrap" tabIndex={0}>
                 <table>
                   <thead>
                     <tr>

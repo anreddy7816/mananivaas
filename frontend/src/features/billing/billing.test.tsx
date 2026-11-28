@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { QueryClientProvider } from '@tanstack/react-query';
 import '../../i18n';
-import i18n, { takePreLoginChoice } from '../../i18n';
+import i18n, { loadLocale, takePreLoginChoice } from '../../i18n';
 import { AuthProvider } from '../../auth/AuthContext';
 import { AppRoutes, createQueryClient } from '../../App';
 import { ApiError } from '../../api/client';
@@ -156,6 +156,7 @@ describe('billing screens', () => {
 
 describe('ErrorMessage', () => {
   it('translates stable error codes and keeps the support reference', async () => {
+    await loadLocale('te-IN'); // Telugu is loaded on demand, as in the app
     await i18n.changeLanguage('te-IN');
     render(<ErrorMessage error={new ApiError(422, 'SELF_CONFIRMATION_NOT_ALLOWED', 'English detail', [], 'cid-1')} />);
     expect(screen.getByText(/మరో కోశాధికారి/)).toBeInTheDocument();

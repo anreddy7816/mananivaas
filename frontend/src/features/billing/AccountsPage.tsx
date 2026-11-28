@@ -26,7 +26,7 @@ export function AccountsPage() {
       <ErrorMessage error={accounts.error} onRetry={() => accounts.refetch()} />
       {accounts.data && accounts.data.length === 0 && <Empty>{t('accounts.none')}</Empty>}
       {accounts.data && accounts.data.length > 0 && (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table>
             <thead>
               <tr>
@@ -77,7 +77,7 @@ function Entries({ account }: { account: Account }) {
       <ErrorMessage error={q.error} onRetry={() => q.refetch()} />
       {q.data && q.data.items.length === 0 && <Empty />}
       {q.data && q.data.items.length > 0 && (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table>
             <thead>
               <tr>

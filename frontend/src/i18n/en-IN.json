@@ -78,7 +78,9 @@
     "expenses": "Expenses",
     "water": "Water",
     "statements": "Statements",
-    "societyExpenses": "Society expenses"
+    "societyExpenses": "Society expenses",
+    "notices": "Notices",
+    "profile": "Profile"
   },
   "resident": {
     "title": "My home",
@@ -164,7 +166,10 @@
     "timezone": "Time zone",
     "defaultLocale": "Default language",
     "paymentMakerChecker": "A different person must confirm manual payments",
-    "expenseMakerChecker": "A different administrator must approve expenses"
+    "expenseMakerChecker": "A different administrator must approve expenses",
+    "remindersEnabled": "Send automatic dues reminders",
+    "reminderOffsets": "Reminder days relative to the due date",
+    "reminderOffsetsHint": "Comma-separated, e.g. -3,3,10 = three days before, and 3 and 10 days after the due date. Each goes only to the flat’s own billing-responsible member."
   },
   "audit": {
     "title": "Audit log",
@@ -257,7 +262,9 @@
       "STATEMENT_ALREADY_LOCKED": "This month is already locked. Reopen it to prepare a new version.",
       "STATEMENT_HAS_WARNINGS": "There are open items for this month.",
       "INVALID_STATEMENT_STATE": "This action is not possible for the statement in its current state.",
-      "INVALID_RANGE": "Choose a valid date range."
+      "INVALID_RANGE": "Choose a valid date range.",
+      "TELUGU_INCOMPLETE": "Give both the Telugu title and text, or neither.",
+      "NOTICE_NOT_EDITABLE": "Only draft notices can be changed or published."
     }
   },
   "status": {
@@ -302,7 +309,10 @@
     "DRAFT": "Draft",
     "LOCKED": "Locked",
     "PUBLISHED": "Published",
-    "REOPENED": "Reopened"
+    "REOPENED": "Reopened",
+    "SENT": "Sent",
+    "SKIPPED": "Not sent",
+    "ARCHIVED": "Archived"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -360,7 +370,10 @@
     "generate": "Generate {{count}} invoices",
     "generated": "{{count}} invoices generated, totalling",
     "exportCsv": "Export CSV",
-    "exportPdf": "Export PDF"
+    "exportPdf": "Export PDF",
+    "remind": "Send reminder",
+    "remindOverdue": "Remind all overdue flats",
+    "remindResult": "Reminders queued: {{queued}}. Already sent today: {{alreadySentToday}}. Opted out: {{optedOut}}. No email on record: {{noRecipient}}."
   },
   "payments": {
     "title": "Payments",
@@ -735,5 +748,47 @@
   "residentExpenses": {
     "title": "Society expenses",
     "help": "Published monthly totals and approved expenses. Only evidence shared by the administrator is shown."
+  },
+  "notices": {
+    "title": "Notices",
+    "none": "No notices yet.",
+    "seeAll": "All notices",
+    "englishOnly": "Available in English only",
+    "new": "New notice",
+    "titleEn": "Title (English)",
+    "bodyEn": "Text (English)",
+    "titleTe": "Title (Telugu)",
+    "bodyTe": "Text (Telugu)",
+    "teluguOptional": "Optional. Without Telugu, residents reading in Telugu see the English text, marked as English only.",
+    "teluguPair": "Give both the Telugu title and text, or neither.",
+    "saveDraft": "Save draft",
+    "allNotices": "All notices",
+    "emailOnPublish": "Also email all members when publishing",
+    "noTelugu": "No Telugu version",
+    "publish": "Publish",
+    "archive": "Archive",
+    "deliveryLog": "Notification delivery log",
+    "deliveryHint": "Every email reminder and notice, with its status. The same reminder is never sent twice.",
+    "when": "Queued",
+    "kind": "Type",
+    "recipient": "Recipient",
+    "templates": {
+      "DUES_REMINDER": "Dues reminder",
+      "NOTICE_PUBLISHED": "Notice"
+    },
+    "reasons": {
+      "OPTED_OUT": "Resident opted out",
+      "NO_EMAIL_RECIPIENT": "No email on record"
+    }
+  },
+  "profile": {
+    "title": "My profile",
+    "reminders": "Payment reminders",
+    "optOut": "Do not send me payment reminder emails",
+    "optOutHint": "Receipts and security emails (such as password reset) are still sent.",
+    "install": "Install the app",
+    "installAndroid": "Android (Chrome): open the menu ⋮ and choose “Install app” or “Add to Home screen”.",
+    "installIos": "iPhone (Safari): tap Share, then “Add to Home Screen”.",
+    "installPrivacy": "The installed app stores only the app itself on your phone; your financial data is never kept offline."
   }
 }

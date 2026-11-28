@@ -6,7 +6,9 @@ import { defineConfig, devices } from '@playwright/test';
  */
 export default defineConfig({
   testDir: './e2e',
-  timeout: 30_000,
+  // The suite runs against the unbundled Vite dev server; first loads of lazy chunks can take a few seconds.
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
   retries: 0,
   use: {
     baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:5173',

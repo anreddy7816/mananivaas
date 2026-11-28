@@ -57,7 +57,7 @@ export function MembersPage() {
       <ErrorMessage error={members.error ?? resend.error ?? revoke.error} onRetry={() => members.refetch()} />
       {members.data?.items.length === 0 && <Empty />}
       {members.data && members.data.items.length > 0 && (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table>
             <thead>
               <tr>

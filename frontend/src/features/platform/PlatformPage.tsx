@@ -42,7 +42,7 @@ export function PlatformPage() {
       <ErrorMessage error={list.error ?? setStatus.error} onRetry={() => list.refetch()} />
       {list.data?.items.length === 0 && <Empty />}
       {list.data && list.data.items.length > 0 && (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table>
             <thead>
               <tr>

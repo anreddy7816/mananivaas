@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api, download } from '../../api/client';
-import type { CreditApplication, DueStatus, DuesResponse, GenerateResult, InvoicePreview } from '../../api/types';
+import type { CreditApplication, DueStatus, DuesResponse, GenerateResult, InvoicePreview, ReminderResult } from '../../api/types';
 import { Empty, ErrorMessage, Field, Loading, Pager, SelectField } from '../../components/common';
 import { formatDate } from '../../lib/format';
 import { formatPeriod, isZero, Money, periodStart, StatusBadge, todayIst, useApiBase, useIdempotencyKey } from './shared';
@@ -22,6 +22,7 @@ export function DuesPage() {
   const [page, setPage] = useState(0);
   const [payFlat, setPayFlat] = useState<{ id: string; label: string } | null>(null);
   const [credit, setCredit] = useState<CreditApplication | null>(null);
+  const [reminded, setReminded] = useState<ReminderResult | null>(null);
 
   const dues = useQuery({
     queryKey: ['dues', apartmentId, q, status, page],
@@ -36,6 +37,11 @@ export function DuesPage() {
       void qc.invalidateQueries({ queryKey: ['dues', apartmentId] });
       void qc.invalidateQueries({ queryKey: ['dashboard', apartmentId] });
     },
+  });
+
+  const remind = useMutation({
+    mutationFn: (flatIds: string[]) => api<ReminderResult>(`${base}/reminders`, { method: 'POST', body: JSON.stringify({ flatIds }) }),
+    onSuccess: setReminded,
   });
 
   return (
@@ -71,6 +77,15 @@ export function DuesPage() {
         </SelectField>
       </form>
 
+      <div className="actions">
+        <button type="button" className="btn btn-secondary btn-small" disabled={remind.isPending} onClick={() => remind.mutate([])}>
+          {t('dues.remindOverdue')}
+        </button>
+      </div>
+      <ErrorMessage error={remind.error} />
+      {reminded && (
+        <p className="alert alert-info" role="status">{t('dues.remindResult', { ...reminded })}</p>
+      )}
       {credit && (
         <div className="alert alert-info" role="status">
           {isZero(credit.applied) ? t('dues.creditNothing') : <>{t('dues.creditApplied')} <Money value={credit.applied} /></>}
@@ -82,7 +97,7 @@ export function DuesPage() {
       <ErrorMessage error={dues.error} onRetry={() => dues.refetch()} />
       {dues.data && dues.data.page.items.length === 0 && <Empty>{t('dues.none')}</Empty>}
       {dues.data && dues.data.page.items.length > 0 && (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table>
             <thead>
               <tr>
@@ -114,6 +129,12 @@ export function DuesPage() {
                             onClick={() => setPayFlat({ id: r.flatId, label: r.flatLabel })}>
                       {t('dues.recordPayment')}
                     </button>
+                    {!isZero(r.outstanding) && (
+                      <button type="button" className="btn btn-secondary btn-small" disabled={remind.isPending}
+                              onClick={() => remind.mutate([r.flatId])}>
+                        {t('dues.remind')}
+                      </button>
+                    )}
                     {!isZero(r.advanceCredit) && !isZero(r.outstanding) && (
                       <button type="button" className="btn btn-secondary btn-small" disabled={applyCredit.isPending}
                               onClick={() => applyCredit.mutate(r.flatId)}>

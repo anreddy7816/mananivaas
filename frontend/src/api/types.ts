@@ -26,6 +26,7 @@ export interface Me {
   locale: Locale;
   superAdmin: boolean;
   memberships: MembershipView[];
+  remindersOptOut: boolean;
 }
 
 export interface Flat {
@@ -69,6 +70,8 @@ export interface Settings {
   status: string;
   paymentMakerChecker: boolean;
   expenseMakerChecker: boolean;
+  remindersEnabled: boolean;
+  reminderOffsets: string;
   version: number;
 }
 
@@ -602,4 +605,34 @@ export interface StatementSnapshot {
 export interface StatementView {
   statement: StatementSummary;
   snapshot: StatementSnapshot;
+}
+
+// ---- M5: notices, reminders, notifications ----
+
+export interface Notice {
+  id: string;
+  titleEn: string;
+  bodyEn: string;
+  titleTe: string | null;
+  bodyTe: string | null;
+  hasTelugu: boolean;
+  status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+  publishAt: string | null;
+  emailResidents: boolean;
+  createdAt: string;
+  version: number;
+}
+
+export interface ReminderResult { queued: number; alreadySentToday: number; optedOut: number; noRecipient: number }
+
+export interface NotificationJob {
+  id: string;
+  template: 'DUES_REMINDER' | 'NOTICE_PUBLISHED';
+  status: 'PENDING' | 'SENT' | 'SKIPPED' | 'FAILED' | 'DEAD';
+  recipientName: string;
+  flatLabel: string | null;
+  attempts: number;
+  lastError: string | null;
+  createdAt: string;
+  sentAt: string | null;
 }

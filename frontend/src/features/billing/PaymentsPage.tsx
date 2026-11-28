@@ -59,7 +59,7 @@ export function PaymentsPage() {
       <ErrorMessage error={list.error} onRetry={() => list.refetch()} />
       {list.data && list.data.items.length === 0 && <Empty />}
       {list.data && list.data.items.length > 0 && (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table>
             <thead>
               <tr>

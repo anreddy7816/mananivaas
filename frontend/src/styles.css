@@ -183,3 +183,9 @@ table.compact td { padding: 0.4rem 0; border-bottom: 1px solid var(--c-border); 
   font: inherit; min-height: 44px; text-align: left; }
 .link-button:focus-visible { outline: 3px solid var(--c-focus, #f59e0b); outline-offset: 2px; }
 .snapshot table caption { text-align: left; font-weight: 600; padding: .5rem 0; }
+
+/* ---- M5 ---- */
+.field textarea { width: 100%; min-height: 6rem; font: inherit; padding: .5rem; border: 1px solid var(--c-border); border-radius: 6px; }
+.notice-body { white-space: pre-wrap; }
+.card h3 { margin: 0; font-size: 1.05rem; }
+.table-wrap:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }

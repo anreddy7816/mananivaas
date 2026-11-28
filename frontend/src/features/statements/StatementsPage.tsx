@@ -178,7 +178,7 @@ export function SnapshotView({ snapshot: s, attachments }: { snapshot: Statement
         {!isZero(s.totals.gatewayFees) && (<><dt>− {t('statements.fees')}</dt><dd><Money value={s.totals.gatewayFees} /></dd></>)}
         <dt><strong>{t('statements.closing')}</strong></dt><dd><Money value={s.totals.closing} strong /></dd>
       </dl>
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0}>
         <table>
           <caption>{t('statements.accounts')}</caption>
           <thead>
@@ -204,7 +204,7 @@ export function SnapshotView({ snapshot: s, attachments }: { snapshot: Statement
         </table>
       </div>
       {s.categories.length > 0 && (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table>
             <caption>{t('statements.byCategory')}</caption>
             <tbody>
@@ -220,7 +220,7 @@ export function SnapshotView({ snapshot: s, attachments }: { snapshot: Statement
           {s.water.pricePerLitre && <span className="hint"> · ₹{s.water.pricePerLitre}/L</span>}</p>
       )}
       {s.expenses.length > 0 && (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table>
             <caption>{t('statements.expenseLines')}</caption>
             <thead>

@@ -98,6 +98,9 @@ export function Layout() {
                   </>
                 )}
                 <li>
+                  <NavLink to={`${base}/notices`}>{t('nav.notices')}</NavLink>
+                </li>
+                <li>
                   <NavLink to={`${base}/water`}>{t('nav.water')}</NavLink>
                 </li>
                 <li>
@@ -125,6 +128,9 @@ export function Layout() {
                 )}
                 <li>
                   <NavLink to={`${base}/settings`}>{t('nav.settings')}</NavLink>
+                </li>
+                <li>
+                  <NavLink to={`${base}/profile`}>{t('nav.profile')}</NavLink>
                 </li>
               </>
             )}

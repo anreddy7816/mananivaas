@@ -16,7 +16,7 @@ const TYPES: InvoiceType[] = ['MAINTENANCE', 'ARREARS'];
 export function InvoiceTable({ items, detailBase }: { items: InvoiceSummary[]; detailBase: string }) {
   const { t, i18n } = useTranslation();
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" tabIndex={0}>
       <table>
         <thead>
           <tr>

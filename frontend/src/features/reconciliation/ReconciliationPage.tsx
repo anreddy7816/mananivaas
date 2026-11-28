@@ -149,7 +149,7 @@ function BankImport({ accountId }: { accountId: string }) {
       {preview && (
         <div className="preview">
           <p>{t('recon.previewSummary', { total: preview.totalRows, errors: preview.errorRows, duplicates: preview.duplicateRows })}</p>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table>
               <thead>
                 <tr>
@@ -333,7 +333,7 @@ function Settlements() {
       <ErrorMessage error={list.error} />
       {list.data && list.data.items.length === 0 && <Empty>{t('recon.noSettlements')}</Empty>}
       {list.data && list.data.items.length > 0 && (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table>
             <thead>
               <tr>
@@ -393,7 +393,7 @@ function ProviderEvents() {
       <ErrorMessage error={q.error ?? retry.error} />
       {q.data && attention.length === 0 && <Empty>{t('recon.noEvents')}</Empty>}
       {attention.length > 0 && (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table>
             <thead>
               <tr>
