@@ -6,10 +6,10 @@ Last updated: 2026-11-28 (M6, partial — see below). Legend: ✅ done and teste
 
 | Check | Command | Result |
 |---|---|---|
-| Backend unit tests | `./mvnw verify` (Surefire) | **80 passed**, 0 failed (incl. `TotpTest` 5 with RFC 6238 vectors) |
-| Backend integration tests (real PostgreSQL 18 local, `TEST_DATABASE_URL`) | `./mvnw verify` (Failsafe) | **88 passed**, 0 failed (incl. `MfaIT` 3 with enforcement on, `SecuritySweepIT` 3) |
+| Backend unit tests | `./mvnw verify` (Surefire) | **83 passed**, 0 failed (incl. `TotpTest` 5, `ClamdScannerTest` 3) |
+| Backend integration tests (real PostgreSQL 18 local, `TEST_DATABASE_URL`) | `./mvnw verify` (Failsafe) | **91 passed**, 0 failed (incl. `MfaIT` 3, `AttachmentScanIT` 3, `SecuritySweepIT` 3) |
 | Backend app start (dev profile, demo seed incl. M2–M5) on an empty DB | `java -jar target/*.jar` | Started; health UP; seed complete |
-| OpenAPI export | `GET /v3/api-docs` → `docs/openapi.json` | 114 paths (M1–M6 + MFA) |
+| OpenAPI export | `GET /v3/api-docs` → `docs/openapi.json` | 115 paths (M1–M6 + MFA + rescan) |
 | Frontend typecheck | `npm run typecheck` | clean |
 | Frontend unit tests | `npm test` | **25 passed** |
 | Frontend production build | `npm run build` | OK (main 531 kB / 166 kB gzip; Telugu 12 kB gzip loaded on demand; all other screens lazy-loaded) |
@@ -151,6 +151,10 @@ port 5433 used for integration tests (CI uses Testcontainers `postgres:16-alpine
   treasurer (403 `MFA_REQUIRED`; UI sends them to set-up first); password then code at sign-in (single-use, attempt-limited
   challenge); replay-proof steps; 10 one-time recovery codes; secrets AES-256-GCM encrypted with a configured key; platform
   reset for lost devices; all changes audited. Verified in a real browser with enforcement on.
+- ✅ **Upload malware scanning** (ADR-0013, `V8__attachment_scanning.sql`): ClamAV daemon over the documented INSTREAM protocol;
+  scan right after upload plus a retry job with backoff; infected files deleted and audited; fail closed (only CLEAN files
+  downloadable, residents see only CLEAN shared files); SCAN_FAILED after repeated errors with staff rescan. ClamAV container
+  added to the staging compose.
 - ⬜ Owner/external: run a real Razorpay **test-mode** account end to end (keys, webhook, settlement), staging deployment
   (hosting, domain, credentials), independent security review/pen test
 

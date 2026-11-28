@@ -3471,6 +3471,46 @@
         }
       }
     },
+    "/api/v1/apartments/{apartmentId}/attachments/{attachmentId}/rescan": {
+      "post": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "rescan",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "attachmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/apartments/{apartmentId}/accounts": {
       "get": {
         "tags": [
@@ -8168,12 +8208,16 @@
             "enum": [
               "NOT_SCANNED",
               "CLEAN",
-              "INFECTED"
+              "INFECTED",
+              "SCAN_FAILED"
             ]
           },
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "downloadable": {
+            "type": "boolean"
           }
         }
       },

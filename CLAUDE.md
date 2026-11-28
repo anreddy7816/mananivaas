@@ -40,7 +40,8 @@ npm run e2e                                       # needs backend on :8080 with 
 * Expenses: approval and payment are separate; no self-approval when `expenseMakerChecker` is on; corrections are reversals/voids.
 * Statements come only from the cashbook; locked/published months refuse back-dated cash movements (`PeriodLocks`): new posting
   paths must call `requireOpen` (user-entered dates) or `openDate` (provider events). Residents see published versions only.
-* Attachments: type from magic bytes, private by default; residents only get RESIDENTS files of expenses in a published statement.
+* Attachments: type from magic bytes, private by default; malware-scanned by ClamAV (ADR-0013) and served only when CLEAN
+  while `app.attachments.scan.mode=clamd` (default; `none` only in dev/test); scan status is written only by `AttachmentScanJobs`; residents only get RESIDENTS files of expenses in a published statement.
 * Razorpay: built only from its public docs (ADR-0011); credentials per society from config/secret file keyed by `acc_...`,
   never the DB; test keys only unless `live-approved`; new provider links need platform verification. `SecuritySweepIT`
   must stay green (every tenant route 404 for other societies, 401 without token).

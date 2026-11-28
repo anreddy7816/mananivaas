@@ -19,6 +19,9 @@ Status: prepared in M6, **not executed** — deploying needs the owner's hosting
 7. Set `APP_BOOTSTRAP_SUPER_ADMIN_EMAIL` once to receive the platform admin's password-reset email, then remove it.
 8. Admin MFA is enforced (ADR-0012): the platform admin sets up an authenticator app at first sign-in and stores the
    recovery codes offline. `app.mfa.encryption-key` must be set in `app_secrets.yml` and backed up in the secret manager.
+9. Upload scanning (ADR-0013): the `clamav` service needs ~2–3 GB RAM and a few minutes to download signatures on
+   first start. Check: upload the standard EICAR anti-virus test file as an expense attachment; it must show "Blocked:
+   a virus was found" and an `ATTACHMENT_QUARANTINED` audit entry. A normal PDF must become downloadable.
 
 Flyway migrates the schema on start. Use a separate least-privilege database role for the application once
 migrations are applied (spec §8); the compose file uses the owner role for simplicity.
@@ -89,6 +92,7 @@ against a newer schema.
 
 ## 6. Monitoring (minimum for staging)
 
-Health endpoint polling, container restarts, disk space, backup job success, webhook events in RETRY/DEAD/
+Health endpoint polling, container restarts, disk space, backup job success, attachments stuck in NOT_SCANNED or
+SCAN_FAILED (scanner down), webhook events in RETRY/DEAD/
 NEEDS_REVIEW (Reconciliation page), notification DEAD rows, settlement discrepancies (dashboard warnings).
 Expose metrics only on a separate management port if added later (the API port serves only `/actuator/health`).

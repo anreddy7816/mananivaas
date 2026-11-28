@@ -20,10 +20,18 @@ services:
     restart: unless-stopped
     # no published port: only the backend reaches the database
 
+  # Malware scanning of uploads (ADR-0013). Official ClamAV image; signatures update via freshclam inside the
+  # container. Needs ~2-3 GB RAM. Only the backend reaches it (no published port).
+  clamav:
+    image: clamav/clamav:stable
+    volumes: [clamdb:/var/lib/clamav]
+    restart: unless-stopped
+
   backend:
     build: ../../backend
     depends_on:
       db: { condition: service_healthy }
+      clamav: { condition: service_started }
     env_file: .env.staging
     environment:
       DATABASE_URL: jdbc:postgresql://db:5432/myapartment
@@ -33,6 +41,9 @@ services:
       APP_PAYMENTS_RAZORPAY_ENABLED: "true"
       APP_PAYMENTS_MOCK_ENABLED: "false"
       OPENAPI_ENABLED: "false"
+      ATTACHMENT_SCAN_MODE: clamd
+      CLAMD_HOST: clamav
+      CLAMD_PORT: "3310"
       JAVA_TOOL_OPTIONS: -Djava.awt.headless=true
     secrets: [app_secrets]
     restart: unless-stopped
@@ -52,3 +63,4 @@ secrets:
 
 volumes:
   dbdata:
+  clamdb:
