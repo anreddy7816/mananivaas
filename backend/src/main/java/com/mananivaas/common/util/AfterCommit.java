@@ -3,7 +3,10 @@ package com.mananivaas.common.util;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-/** Runs side effects (e.g. sending email) only once the surrounding transaction has committed. */
+/**
+ * Runs side effects (e.g. sending email) only once the surrounding transaction has committed. Database work inside the
+ * action must open its own REQUIRES_NEW transaction: a REQUIRED one would join the already-committed transaction.
+ */
 public final class AfterCommit {
     private AfterCommit() {
     }

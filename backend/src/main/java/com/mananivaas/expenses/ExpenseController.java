@@ -173,6 +173,12 @@ public class ExpenseController {
         return attachments.setVisibility(apartmentId, attachmentId, req.visibility());
     }
 
+    /** Retry the malware scan of a file in SCAN_FAILED (ADR-0013). */
+    @PostMapping("/attachments/{attachmentId}/rescan")
+    public AttachmentService.AttachmentView rescan(@PathVariable UUID apartmentId, @PathVariable UUID attachmentId) {
+        return attachments.rescan(apartmentId, attachmentId);
+    }
+
     @GetMapping("/attachments/{attachmentId}")
     public ResponseEntity<byte[]> download(@PathVariable UUID apartmentId, @PathVariable UUID attachmentId) {
         AttachmentService.Content c = attachments.download(apartmentId, attachmentId);

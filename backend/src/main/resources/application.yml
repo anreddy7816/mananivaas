@@ -53,6 +53,12 @@ app:
     seed-enabled: false
   bootstrap:
     super-admin-email: ${APP_BOOTSTRAP_SUPER_ADMIN_EMAIL:}
+  # Malware scanning of uploads (ADR-0013): ClamAV daemon; only CLEAN files are served. 'none' is for dev/test only.
+  attachments:
+    scan:
+      mode: ${ATTACHMENT_SCAN_MODE:clamd}
+      host: ${CLAMD_HOST:localhost}
+      port: ${CLAMD_PORT:3310}
   # Admin MFA (spec §8, ADR-0012): admins/treasurers/platform admins need TOTP. Key = Base64 of 32 random bytes.
   mfa:
     enforced: ${MFA_ENFORCED:true}

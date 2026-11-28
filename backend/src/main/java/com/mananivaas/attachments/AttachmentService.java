@@ -29,7 +29,9 @@ public class AttachmentService {
     public static final int MAX_BYTES = 2 * 1024 * 1024;
 
     public record AttachmentView(UUID id, String fileName, String mime, int sizeBytes, String checksum,
-                                 Attachment.Visibility visibility, Attachment.ScanStatus scanStatus, Instant createdAt) {
+                                 Attachment.Visibility visibility, Attachment.ScanStatus scanStatus, Instant createdAt,
+                                 /** Whether the file can be downloaded now (passed the malware scan, or scanning is off). */
+                                 boolean downloadable) {
     }
 
     public record Content(String fileName, String mime, byte[] bytes) {
@@ -51,9 +53,15 @@ public class AttachmentService {
     private final AuditService audit;
     private final List<ResidentVisibility> residentVisibility;
     private final List<OwnerCheck> ownerChecks;
+    private final com.mananivaas.attachments.scan.AttachmentScanJobs scans;
+    private final com.mananivaas.attachments.scan.ScanProperties scanProps;
 
     public AttachmentService(AttachmentRepository attachments, JdbcTemplate jdbc, TenantAccess access, AuditService audit,
-                             List<ResidentVisibility> residentVisibility, List<OwnerCheck> ownerChecks) {
+                             List<ResidentVisibility> residentVisibility, List<OwnerCheck> ownerChecks,
+                             com.mananivaas.attachments.scan.AttachmentScanJobs scans,
+                             com.mananivaas.attachments.scan.ScanProperties scanProps) {
+        this.scans = scans;
+        this.scanProps = scanProps;
         this.attachments = attachments;
         this.jdbc = jdbc;
         this.access = access;
@@ -86,6 +94,9 @@ public class AttachmentService {
         jdbc.update("INSERT INTO attachment_contents (attachment_id, apartment_id, content) VALUES (?, ?, ?)", a.getId(), apartmentId, bytes);
         audit.record(apartmentId, "ATTACHMENT_ADDED", ownerType.name(), ownerId, Map.of(
                 "attachment", a.getId().toString(), "mime", mime, "size", bytes.length, "visibility", a.getVisibility().name()));
+        // Malware scan (ADR-0013) after commit, outside the transaction; the scan job retries if this attempt fails.
+        UUID attachmentId = a.getId();
+        com.mananivaas.common.util.AfterCommit.run(() -> scans.scanNow(apartmentId, attachmentId));
         return view(a);
     }
 
@@ -114,8 +125,15 @@ public class AttachmentService {
                 throw ApiException.notFound("ATTACHMENT_NOT_FOUND");
             }
         }
-        if (a.getScanStatus() == Attachment.ScanStatus.INFECTED) {
-            throw ApiException.unprocessable("FILE_QUARANTINED", "This file failed a malware scan");
+        switch (a.getScanStatus()) {
+            case INFECTED -> throw ApiException.unprocessable("FILE_QUARANTINED", "This file failed a malware scan and was removed");
+            case SCAN_FAILED -> throw ApiException.conflict("FILE_SCAN_FAILED", "This file could not be scanned; ask an administrator to retry");
+            case NOT_SCANNED -> {
+                if (scanProps.enabled()) {
+                    throw ApiException.conflict("FILE_SCAN_PENDING", "This file is still being checked; try again shortly");
+                }
+            }
+            case CLEAN -> { }
         }
         byte[] bytes = jdbc.queryForObject("SELECT content FROM attachment_contents WHERE apartment_id = ? AND attachment_id = ?",
                 byte[].class, apartmentId, attachmentId);
@@ -125,8 +143,8 @@ public class AttachmentService {
     @Transactional(readOnly = true)
     public List<AttachmentView> forOwner(UUID apartmentId, Attachment.OwnerType ownerType, UUID ownerId, boolean residentsOnly) {
         return attachments.findByApartmentIdAndOwnerTypeAndOwnerIdOrderByCreatedAt(apartmentId, ownerType, ownerId).stream()
-                .filter(a -> !residentsOnly || a.getVisibility() == Attachment.Visibility.RESIDENTS)
-                .map(AttachmentService::view).toList();
+                .filter(a -> !residentsOnly || residentCanSee(a))
+                .map(this::view).toList();
     }
 
     @Transactional(readOnly = true)
@@ -136,9 +154,30 @@ public class AttachmentService {
             return Map.of();
         }
         return attachments.findByApartmentIdAndOwnerTypeAndOwnerIdIn(apartmentId, ownerType, ownerIds).stream()
-                .filter(a -> !residentsOnly || a.getVisibility() == Attachment.Visibility.RESIDENTS)
+                .filter(a -> !residentsOnly || residentCanSee(a))
                 .collect(java.util.stream.Collectors.groupingBy(Attachment::getOwnerId,
-                        java.util.stream.Collectors.mapping(AttachmentService::view, java.util.stream.Collectors.toList())));
+                        java.util.stream.Collectors.mapping(this::view, java.util.stream.Collectors.toList())));
+    }
+
+    /** Residents see shared files only, and only once they passed the malware scan (when scanning is on). */
+    private boolean residentCanSee(Attachment a) {
+        return a.getVisibility() == Attachment.Visibility.RESIDENTS
+                && downloadable(a.getScanStatus());
+    }
+
+    /** Staff retry of a file whose scan failed repeatedly (e.g. scanner was down). */
+    @Transactional
+    public AttachmentView rescan(UUID apartmentId, UUID attachmentId) {
+        access.require(apartmentId, Permission.EXPENSE_WRITE);
+        Attachment a = attachments.findByApartmentIdAndId(apartmentId, attachmentId).orElseThrow(() -> ApiException.notFound("ATTACHMENT_NOT_FOUND"));
+        if (a.getScanStatus() != Attachment.ScanStatus.SCAN_FAILED) {
+            throw ApiException.conflict("INVALID_SCAN_STATE", "Only files whose scan failed can be rescanned");
+        }
+        scans.requeue(apartmentId, attachmentId);
+        audit.record(apartmentId, "ATTACHMENT_RESCAN_REQUESTED", a.getOwnerType().name(), a.getOwnerId(), Map.of("attachment", attachmentId.toString()));
+        com.mananivaas.common.util.AfterCommit.run(() -> scans.scanNow(apartmentId, attachmentId));
+        return new AttachmentView(a.getId(), a.getFileName(), a.getMime(), a.getSizeBytes(), a.getChecksum(), a.getVisibility(),
+                Attachment.ScanStatus.NOT_SCANNED, a.getCreatedAt(), false);
     }
 
     /** Type from content, never from the client: PDF, PNG or JPEG; null otherwise. */
@@ -176,8 +215,12 @@ public class AttachmentService {
         return base + ext;
     }
 
-    private static AttachmentView view(Attachment a) {
+    private AttachmentView view(Attachment a) {
         return new AttachmentView(a.getId(), a.getFileName(), a.getMime(), a.getSizeBytes(), a.getChecksum(), a.getVisibility(),
-                a.getScanStatus(), a.getCreatedAt());
+                a.getScanStatus(), a.getCreatedAt(), downloadable(a.getScanStatus()));
+    }
+
+    private boolean downloadable(Attachment.ScanStatus status) {
+        return status == Attachment.ScanStatus.CLEAN || (status == Attachment.ScanStatus.NOT_SCANNED && !scanProps.enabled());
     }
 }

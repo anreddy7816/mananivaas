@@ -13,8 +13,8 @@ import jakarta.persistence.Version;
 
 /**
  * Metadata of a private evidence file (content in {@code attachment_contents}). Type is checked by
- * magic bytes, size is capped, the SHA-256 checksum is stored. No malware scanner is integrated yet:
- * {@code scanStatus} stays NOT_SCANNED (documented limitation).
+ * magic bytes, size is capped, the SHA-256 checksum is stored. {@code scanStatus} is written only by the malware scan
+ * job (ADR-0013): NOT_SCANNED until ClamAV reports CLEAN or INFECTED; SCAN_FAILED after repeated scanner errors.
  */
 @Entity
 @Table(name = "attachments")
@@ -24,7 +24,7 @@ public class Attachment extends TenantEntity {
 
     public enum Visibility { PRIVATE, RESIDENTS }
 
-    public enum ScanStatus { NOT_SCANNED, CLEAN, INFECTED }
+    public enum ScanStatus { NOT_SCANNED, CLEAN, INFECTED, SCAN_FAILED }
 
     @Enumerated(EnumType.STRING)
     @Column(name = "owner_type", nullable = false, updatable = false)
@@ -50,7 +50,7 @@ public class Attachment extends TenantEntity {
     private Visibility visibility;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "scan_status", nullable = false)
+    @Column(name = "scan_status", nullable = false, updatable = false)
     private ScanStatus scanStatus = ScanStatus.NOT_SCANNED;
 
     @Version

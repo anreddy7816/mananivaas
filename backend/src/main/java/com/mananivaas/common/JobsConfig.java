@@ -24,9 +24,11 @@ public class JobsConfig {
     private final OutboxDispatcher outbox;
     private final com.mananivaas.notifications.NotificationJobs notifications;
     private final com.mananivaas.notices.ReminderService reminders;
+    private final com.mananivaas.attachments.scan.AttachmentScanJobs scans;
 
     public JobsConfig(PaymentJobs paymentJobs, OutboxDispatcher outbox, com.mananivaas.notifications.NotificationJobs notifications,
-                      com.mananivaas.notices.ReminderService reminders) {
+                      com.mananivaas.notices.ReminderService reminders, com.mananivaas.attachments.scan.AttachmentScanJobs scans) {
+        this.scans = scans;
         this.paymentJobs = paymentJobs;
         this.outbox = outbox;
         this.notifications = notifications;
@@ -52,6 +54,12 @@ public class JobsConfig {
     @Scheduled(fixedDelayString = "${app.jobs.order-reconcile-interval:PT2M}", initialDelayString = "PT40S")
     void reconcileOrders() {
         run("order-reconcile", paymentJobs::reconcileOpenOrders);
+    }
+
+    /** Malware scans of uploads not yet scanned (immediate scan failed or scanner was down). */
+    @Scheduled(fixedDelayString = "${app.jobs.attachment-scan-interval:PT1M}", initialDelayString = "PT30S")
+    void scanAttachments() {
+        run("attachment-scan", scans::scanDue);
     }
 
     @Scheduled(fixedDelayString = "${app.jobs.outbox-interval:PT15S}", initialDelayString = "PT10S")

@@ -15,6 +15,10 @@ app:
   web:
     allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173}
     public-base-url: ${PUBLIC_BASE_URL:http://localhost:5173}
+  # No local ClamAV by default (ATTACHMENT_SCAN_MODE=clamd to use one on localhost:3310).
+  attachments:
+    scan:
+      mode: ${ATTACHMENT_SCAN_MODE:none}
   # MFA off by default for local dev and E2E (MFA_ENFORCED=true to try it). Dev-only key.
   mfa:
     enforced: ${MFA_ENFORCED:false}
