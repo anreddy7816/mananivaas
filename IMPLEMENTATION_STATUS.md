@@ -1,19 +1,19 @@
 # Implementation status
 
-Last updated: 2026-11-28 (M3). Legend: ✅ done and tested · 🟡 partial · ⬜ not started.
+Last updated: 2026-11-28 (M4). Legend: ✅ done and tested · 🟡 partial · ⬜ not started.
 
 ## Verified results (executed on the authoring machine, 2026-11-28)
 
 | Check | Command | Result |
 |---|---|---|
-| Backend unit tests | `./mvnw verify` (Surefire) | **67 passed**, 0 failed (incl. receipt PDF rendering, bank statement parser, mock signature) |
-| Backend integration tests (real PostgreSQL 18 local, `TEST_DATABASE_URL`) | `./mvnw verify` (Failsafe) | **71 passed**, 0 failed (incl. `OnlinePaymentsIT` 19, `BankReconciliationIT` 3, M2 suites) |
-| Backend app start (dev profile, demo seed incl. M2 + mock gateway) on an empty DB | `java -jar target/*.jar` | Started; health UP; dashboard via curl = ₹1,25,000 billed / ₹1,10,000 collected / ₹15,000 due; mock gateway ACTIVE |
-| OpenAPI export | `GET /v3/api-docs` → `docs/openapi.json` | 70 paths (M1–M3) |
+| Backend unit tests | `./mvnw verify` (Surefire) | **68 passed**, 0 failed (incl. receipt and statement PDF rendering, bank statement parser, mock signature) |
+| Backend integration tests (real PostgreSQL 18 local, `TEST_DATABASE_URL`) | `./mvnw verify` (Failsafe) | **78 passed**, 0 failed (incl. `StatementIT` exit gate, `ExpensesIT` 6, `OnlinePaymentsIT` 19, `BankReconciliationIT` 3) |
+| Backend app start (dev profile, demo seed incl. M2–M4) on an empty DB | `java -jar target/*.jar` | Started; health UP; dashboard via curl = ₹1,25,000 billed / ₹1,10,000 collected / ₹15,000 due; last-month preview: 10 tankers, 1,20,000 L, ₹28,000, ₹0.2333/L, expenses ₹87,500, books balance |
+| OpenAPI export | `GET /v3/api-docs` → `docs/openapi.json` | 96 paths (M1–M4) |
 | Frontend typecheck | `npm run typecheck` | clean |
-| Frontend unit tests | `npm test` | **21 passed** |
-| Frontend production build | `npm run build` | OK (main 576 kB / 174 kB gzip; staff and payment screens lazy-loaded, 1–3.5 kB gzip each) |
-| E2E (Playwright, Chromium, 360px + desktop) against live backend + dev seed | `npm run e2e` | **18 passed** (M1 smoke + M2 billing + M3 online payment/receipt/reconciliation); re-run on the same DB also passed |
+| Frontend unit tests | `npm test` | **23 passed** |
+| Frontend production build | `npm run build` | OK (main 595 kB / 179 kB gzip; staff, payment, expense and statement screens lazy-loaded, 0.6–4.3 kB gzip each) |
+| E2E (Playwright, Chromium, 360px + desktop) against live backend + dev seed | `npm run e2e` | **24 passed** (M1–M4). One M4 test failed once on the first run after a cold Vite start and passed on every later run (full suite again 24/24; M4 spec repeated 3× per viewport 18/18) |
 | Docker Compose / Testcontainers | — | **Not executed**: Docker is not installed on this machine. Dockerfiles, compose and CI are untested. |
 
 Environment notes: JDK 22 used locally to compile Java 21 bytecode (no JDK 21 installed); PostgreSQL 18 on
@@ -84,9 +84,32 @@ port 5433 used for integration tests (CI uses Testcontainers `postgres:16-alpine
   receipt downloads (resident + staff), admin refunds, gateway setup in billing settings, reconciliation page (import, matching, settlements, events)
 - ✅ Dev seed: clearing account + mock gateway link for Green View (fictional)
 
-## M4–M8
-- ⬜ M4 expenses + maker-checker, tankers/water analytics, monthly statements, exports
-- ⬜ M5 remaining primary screens (resident pay, expenses, notices), PWA shell, accessibility audit (axe), full spec §10 E2E
+## M4 — Expenses, approvals, tankers, statements, exports
+- ✅ **Exit gate (spec §3 demo) verified by `StatementIT`:** 50 flats × ₹2,500, 44 paid = ₹1,10,000, six owe ₹15,000; opening ₹65,000;
+  paid expenses ₹87,500 incl. 10 tankers × 12,000 L × ₹2,800 = ₹28,000 (₹0.2333/L); **closing ₹87,500**; category totals = expenses paid
+- ✅ Schema `V4__expenses_water_statements.sql`: vendors, bilingual expense categories (defaults for existing and new societies),
+  expenses, expense payments, tanker deliveries (litres > 0, supplier required), private attachments (+ content table), monthly statements
+  with versions (one current version per month), expense maker-checker setting (default on)
+- ✅ Expense workflow: draft → submitted → approved → partially paid / paid, or rejected; drafts-only edits with optimistic locking;
+  no self-approval with maker-checker; approval and payment separate; Idempotency-Key on payments; account/method match; balance check;
+  corrections by payment reversal (cashbook reversal entry) and void with reason; every step audited
+- ✅ Water: tanker details required for water categories; unit price derived (amount ÷ litres, 4 dp); analytics count approved tankers only;
+  weighted ₹/litre = total cost ÷ total litres; per-supplier breakdown; residents see approved deliveries
+- ✅ Evidence: PDF/JPEG/PNG detected from magic bytes, ≤ 2 MB, SHA-256, private by default; only admins share with residents;
+  residents download only shared evidence of expenses in a published statement; `nosniff`, `no-store`
+- ✅ Statements: preview (no writes) → lock a completed month as a new version (warnings must be acknowledged) → publish (admin) →
+  reopen with reason (admin), prior versions kept; per-account and consolidated identities checked; internal movements excluded;
+  pending dues and approved unpaid expenses disclosed; **period locks** refuse back-dated postings in locked months (ADR-0009)
+- ✅ Exports: statement PDF (Telugu shaping checked visually, paginated, footer with scope/version/time) and CSV; dues and expenses CSV/PDF
+  for staff with formula-injection escaping, UTF-8 BOM, scope, currency, report version; exports audited
+- ✅ Dashboard: expenses paid this month, approved-but-unpaid commitments, expenses awaiting approval
+- ✅ UI (en-IN + te-IN): expenses (screen 9: register, drafts with vendor/tanker fields, evidence, approve/reject/pay/reverse/void, export),
+  water (screen 6), statements (screen 10: preview/lock/publish/reopen/download), resident society expenses (screen 5), dues export,
+  maker-checker settings
+- ✅ Dev seed: last month ₹87,500 of fictional paid expenses incl. 10 tankers; this month one approved-unpaid and one awaiting approval
+
+## M5–M8
+- ⬜ M5 notices and reminders, PWA shell, accessibility audit (axe), full spec §10 E2E scenario, bundle splitting
 - ⬜ M6–M8 owner-gated (provider approval, security review, backup drill, staging, pilot)
 
 ## Known limitations / defects
@@ -97,7 +120,13 @@ port 5433 used for integration tests (CI uses Testcontainers `postgres:16-alpine
 - Manual payment reversal is full only; online payments support partial refunds. Undoing a confirmed reconciliation match is not built yet.
 - Mock gateway state is in memory (lost on backend restart); orders created before a restart cannot complete checkout. Dev/test only.
 - Receipt PDFs are rendered on demand (no stored copy / object storage yet). Telugu receipt labels need native review.
-- Bank charges and other bank-only lines can be explained/closed but not yet booked as expenses (M4).
+- Bank charges found in reconciliation are closed with an explanation; booking them is a separate manual expense (no one-click link yet).
+- No malware scanner is integrated: attachments stay `NOT_SCANNED` (type/size checks only). Content is stored in PostgreSQL until object storage exists.
+- Redaction of shared evidence is manual (an admin uploads a redacted copy and shares that file).
+- Statement disclosures (pending dues, unpaid expenses) are "as at" preparation time, not reconstructed as of month end.
+- A manual-payment confirmation racing with a statement lock is not serialized by a row lock (narrow window); lock and expense payments
+  are serialized via the society's account lock.
+- The dev seed's previous month includes cash and M2 payments, so its statement differs from the spec demo figures (verified by `StatementIT`).
 - Webhook endpoint relies on the reverse proxy for rate limiting; a real adapter must add per-merchant secrets from a secret manager.
 - Reconciliation job checks open orders for 2 days, then expires them; payments captured later need provider-side investigation.
 - The demo seed runs only on an empty database: an existing dev DB seeded before M2 gets the V2 schema but no M2 demo

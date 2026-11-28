@@ -303,6 +303,283 @@
         }
       }
     },
+    "/api/v1/apartments/{apartmentId}/vendors": {
+      "get": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "vendors",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VendorView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "createVendor",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VendorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/statements": {
+      "get": {
+        "tags": [
+          "statement-controller"
+        ],
+        "operationId": "list_1",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StatementSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "statement-controller"
+        ],
+        "operationId": "lock",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/statements/{id}/reopen": {
+      "post": {
+        "tags": [
+          "statement-controller"
+        ],
+        "operationId": "reopen",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/statements/{id}/publish": {
+      "post": {
+        "tags": [
+          "statement-controller"
+        ],
+        "operationId": "publish",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/statements/preview": {
+      "post": {
+        "tags": [
+          "statement-controller"
+        ],
+        "operationId": "preview",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeriodRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/apartments/{apartmentId}/settlements/{id}/recheck": {
       "post": {
         "tags": [
@@ -727,7 +1004,7 @@
         "tags": [
           "payment-controller"
         ],
-        "operationId": "preview",
+        "operationId": "preview_1",
         "parameters": [
           {
             "name": "apartmentId",
@@ -1087,7 +1364,7 @@
         "tags": [
           "member-controller"
         ],
-        "operationId": "list_1",
+        "operationId": "list_2",
         "parameters": [
           {
             "name": "apartmentId",
@@ -1315,7 +1592,7 @@
         "tags": [
           "billing-controller"
         ],
-        "operationId": "preview_1",
+        "operationId": "preview_2",
         "parameters": [
           {
             "name": "apartmentId",
@@ -1476,7 +1753,7 @@
         "tags": [
           "import-controller"
         ],
-        "operationId": "preview_2",
+        "operationId": "preview_3",
         "parameters": [
           {
             "name": "apartmentId",
@@ -1844,6 +2121,586 @@
         }
       }
     },
+    "/api/v1/apartments/{apartmentId}/expenses": {
+      "get": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "list_3",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "SUBMITTED",
+                "APPROVED",
+                "PARTIALLY_PAID",
+                "PAID",
+                "REJECTED",
+                "VOIDED"
+              ]
+            }
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponseExpenseView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "create_3",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/expenses/{id}/void": {
+      "post": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "voidExpense",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/expenses/{id}/submit": {
+      "post": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "submit",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/expenses/{id}/reject": {
+      "post": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "reject_1",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/expenses/{id}/payments/{paymentId}/reverse": {
+      "post": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "reversePayment",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "paymentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/expenses/{id}/pay": {
+      "post": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "pay",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/expenses/{id}/attachments": {
+      "post": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "upload",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visibility",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PRIVATE",
+                "RESIDENTS"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/expenses/{id}/approve": {
+      "post": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "approve",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/expense-categories": {
+      "get": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "categories",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "createCategory",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/apartments/{apartmentId}/blocks": {
       "get": {
         "tags": [
@@ -2035,7 +2892,7 @@
         "tags": [
           "reconciliation-controller"
         ],
-        "operationId": "preview_3",
+        "operationId": "preview_4",
         "parameters": [
           {
             "name": "apartmentId",
@@ -2101,7 +2958,7 @@
         "tags": [
           "account-controller"
         ],
-        "operationId": "list_2",
+        "operationId": "list_4",
         "parameters": [
           {
             "name": "apartmentId",
@@ -2133,7 +2990,7 @@
         "tags": [
           "account-controller"
         ],
-        "operationId": "create_3",
+        "operationId": "create_4",
         "parameters": [
           {
             "name": "apartmentId",
@@ -2274,6 +3131,56 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/vendors/{id}": {
+      "patch": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "updateVendor",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VendorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorView"
                 }
               }
             }
@@ -2586,6 +3493,233 @@
         }
       }
     },
+    "/api/v1/apartments/{apartmentId}/expenses/{id}": {
+      "get": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "get_2",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "update_2",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/expense-categories/{id}": {
+      "patch": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "updateCategory",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/attachments/{attachmentId}": {
+      "get": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "download",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "attachmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "setVisibility",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "attachmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisibilityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me": {
       "get": {
         "tags": [
@@ -2599,6 +3733,283 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/water/summary": {
+      "get": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "waterSummary",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/water/deliveries": {
+      "get": {
+        "tags": [
+          "expense-controller"
+        ],
+        "operationId": "deliveries",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Delivery"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/statements/{id}": {
+      "get": {
+        "tags": [
+          "statement-controller"
+        ],
+        "operationId": "get_3",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/statements/{id}/pdf": {
+      "get": {
+        "tags": [
+          "statement-controller"
+        ],
+        "operationId": "pdf",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/statements/{id}/csv": {
+      "get": {
+        "tags": [
+          "statement-controller"
+        ],
+        "operationId": "csv",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/statements/{id}/attachments": {
+      "get": {
+        "tags": [
+          "statement-controller"
+        ],
+        "operationId": "attachments",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/AttachmentView"
+                    }
+                  }
                 }
               }
             }
@@ -2779,7 +4190,7 @@
         "tags": [
           "receipt-controller"
         ],
-        "operationId": "get_2",
+        "operationId": "get_4",
         "parameters": [
           {
             "name": "apartmentId",
@@ -2819,7 +4230,7 @@
         "tags": [
           "receipt-controller"
         ],
-        "operationId": "pdf",
+        "operationId": "pdf_1",
         "parameters": [
           {
             "name": "apartmentId",
@@ -2868,7 +4279,7 @@
         "tags": [
           "payment-controller"
         ],
-        "operationId": "list_3",
+        "operationId": "list_5",
         "parameters": [
           {
             "name": "apartmentId",
@@ -2950,7 +4361,7 @@
         "tags": [
           "payment-controller"
         ],
-        "operationId": "get_3",
+        "operationId": "get_5",
         "parameters": [
           {
             "name": "apartmentId",
@@ -3030,7 +4441,7 @@
         "tags": [
           "payment-events-controller"
         ],
-        "operationId": "list_4",
+        "operationId": "list_6",
         "parameters": [
           {
             "name": "apartmentId",
@@ -3151,7 +4562,7 @@
         "tags": [
           "billing-controller"
         ],
-        "operationId": "list_5",
+        "operationId": "list_7",
         "parameters": [
           {
             "name": "apartmentId",
@@ -3291,7 +4702,7 @@
         "tags": [
           "import-controller"
         ],
-        "operationId": "get_4",
+        "operationId": "get_6",
         "parameters": [
           {
             "name": "apartmentId",
@@ -3367,12 +4778,128 @@
         }
       }
     },
+    "/api/v1/apartments/{apartmentId}/exports/expenses": {
+      "get": {
+        "tags": [
+          "export-controller"
+        ],
+        "operationId": "expenses",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "csv"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/exports/dues": {
+      "get": {
+        "tags": [
+          "export-controller"
+        ],
+        "operationId": "dues",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "csv"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/apartments/{apartmentId}/dues": {
       "get": {
         "tags": [
           "billing-controller"
         ],
-        "operationId": "dues",
+        "operationId": "dues_1",
         "parameters": [
           {
             "name": "apartmentId",
@@ -3443,7 +4970,7 @@
         "tags": [
           "dashboard-controller"
         ],
-        "operationId": "get_5",
+        "operationId": "get_7",
         "parameters": [
           {
             "name": "apartmentId",
@@ -3483,7 +5010,7 @@
         "tags": [
           "reconciliation-controller"
         ],
-        "operationId": "get_6",
+        "operationId": "get_8",
         "parameters": [
           {
             "name": "apartmentId",
@@ -3523,7 +5050,7 @@
         "tags": [
           "audit-controller"
         ],
-        "operationId": "list_6",
+        "operationId": "list_8",
         "parameters": [
           {
             "name": "apartmentId",
@@ -3820,6 +5347,415 @@
           }
         }
       },
+      "VendorRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "contact": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "VendorView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "contact": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "LockRequest": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "format": "date"
+          },
+          "acknowledgeWarnings": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "period"
+        ]
+      },
+      "AccountLine": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "opening": {
+            "type": "number"
+          },
+          "inflows": {
+            "type": "number"
+          },
+          "outflows": {
+            "type": "number"
+          },
+          "closing": {
+            "type": "number"
+          }
+        }
+      },
+      "CategoryLine": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "labelEn": {
+            "type": "string"
+          },
+          "labelTe": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          }
+        }
+      },
+      "Disclosures": {
+        "type": "object",
+        "properties": {
+          "asAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pendingDues": {
+            "type": "number"
+          },
+          "approvedUnpaidExpenses": {
+            "type": "number"
+          }
+        }
+      },
+      "ExpenseLine": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "incurredDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "categoryCode": {
+            "type": "string"
+          },
+          "labelEn": {
+            "type": "string"
+          },
+          "labelTe": {
+            "type": "string"
+          },
+          "payee": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "paidInPeriod": {
+            "type": "number"
+          },
+          "litres": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Reconciliation": {
+        "type": "object",
+        "properties": {
+          "unmatchedBankLines": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "settlementDiscrepancies": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "paymentEventsNeedingReview": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pendingPaymentConfirmations": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "expensesAwaitingApproval": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Snapshot": {
+        "type": "object",
+        "properties": {
+          "reportVersion": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "societyName": {
+            "type": "string"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountLine"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryLine"
+            }
+          },
+          "expenses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseLine"
+            }
+          },
+          "water": {
+            "$ref": "#/components/schemas/Summary"
+          },
+          "disclosures": {
+            "$ref": "#/components/schemas/Disclosures"
+          },
+          "reconciliation": {
+            "$ref": "#/components/schemas/Reconciliation"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "StatementSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "period": {
+            "type": "string",
+            "format": "date"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "LOCKED",
+              "PUBLISHED",
+              "REOPENED"
+            ]
+          },
+          "closingTotal": {
+            "type": "number"
+          },
+          "lockedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reopenedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reopenReason": {
+            "type": "string"
+          }
+        }
+      },
+      "StatementView": {
+        "type": "object",
+        "properties": {
+          "statement": {
+            "$ref": "#/components/schemas/StatementSummary"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/Snapshot"
+          }
+        }
+      },
+      "Summary": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "tankers": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "litres": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalCost": {
+            "type": "number"
+          },
+          "pricePerLitre": {
+            "type": "number"
+          },
+          "suppliers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupplierLine"
+            }
+          }
+        }
+      },
+      "SupplierLine": {
+        "type": "object",
+        "properties": {
+          "vendorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vendorName": {
+            "type": "string"
+          },
+          "tankers": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "litres": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalCost": {
+            "type": "number"
+          },
+          "pricePerLitre": {
+            "type": "number"
+          }
+        }
+      },
+      "Totals": {
+        "type": "object",
+        "properties": {
+          "opening": {
+            "type": "number"
+          },
+          "collections": {
+            "type": "number"
+          },
+          "expensesPaid": {
+            "type": "number"
+          },
+          "gatewayFees": {
+            "type": "number"
+          },
+          "internalNet": {
+            "type": "number"
+          },
+          "closing": {
+            "type": "number"
+          }
+        }
+      },
+      "ReasonRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "PeriodRequest": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "period"
+        ]
+      },
       "ItemView": {
         "type": "object",
         "properties": {
@@ -3951,19 +5887,6 @@
           "reason": {
             "type": "string",
             "maxLength": 300,
-            "minLength": 0
-          }
-        },
-        "required": [
-          "reason"
-        ]
-      },
-      "ReasonRequest": {
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": "string",
-            "maxLength": 500,
             "minLength": 0
           }
         },
@@ -4812,18 +6735,6 @@
           }
         }
       },
-      "PeriodRequest": {
-        "type": "object",
-        "properties": {
-          "period": {
-            "type": "string",
-            "format": "date"
-          }
-        },
-        "required": [
-          "period"
-        ]
-      },
       "PreviewResponse": {
         "type": "object",
         "properties": {
@@ -5168,6 +7079,344 @@
           }
         }
       },
+      "ExpenseRequest": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vendorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payeeName": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "incurredDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 0
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          },
+          "tanker": {
+            "$ref": "#/components/schemas/TankerInput"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "amount",
+          "categoryId",
+          "description",
+          "incurredDate"
+        ]
+      },
+      "TankerInput": {
+        "type": "object",
+        "properties": {
+          "litres": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 100000,
+            "minimum": 1
+          },
+          "deliveryDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "vehicleRef": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "litres"
+        ]
+      },
+      "AttachmentView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checksum": {
+            "type": "string"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "PRIVATE",
+              "RESIDENTS"
+            ]
+          },
+          "scanStatus": {
+            "type": "string",
+            "enum": [
+              "NOT_SCANNED",
+              "CLEAN",
+              "INFECTED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ExpenseView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryCode": {
+            "type": "string"
+          },
+          "categoryLabelEn": {
+            "type": "string"
+          },
+          "categoryLabelTe": {
+            "type": "string"
+          },
+          "water": {
+            "type": "boolean"
+          },
+          "vendorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vendorName": {
+            "type": "string"
+          },
+          "payeeName": {
+            "type": "string"
+          },
+          "incurredDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "paidTotal": {
+            "type": "number"
+          },
+          "outstanding": {
+            "type": "number"
+          },
+          "description": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SUBMITTED",
+              "APPROVED",
+              "PARTIALLY_PAID",
+              "PAID",
+              "REJECTED",
+              "VOIDED"
+            ]
+          },
+          "createdBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "submittedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "approvedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decisionReason": {
+            "type": "string"
+          },
+          "tanker": {
+            "$ref": "#/components/schemas/TankerView"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentView"
+            }
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttachmentView"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "TankerView": {
+        "type": "object",
+        "properties": {
+          "litres": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "deliveryDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "vehicleRef": {
+            "type": "string"
+          },
+          "pricePerLitre": {
+            "type": "number"
+          }
+        }
+      },
+      "PayRequest": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "paidOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "UPI",
+              "BANK_TRANSFER",
+              "CHEQUE"
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "accountId",
+          "method",
+          "paidOn"
+        ]
+      },
+      "CategoryRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{1,29}$"
+          },
+          "labelEn": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "labelTe": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "water": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "labelEn",
+          "labelTe"
+        ]
+      },
+      "CategoryView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "labelEn": {
+            "type": "string"
+          },
+          "labelTe": {
+            "type": "string"
+          },
+          "water": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "BlockRequest": {
         "type": "object",
         "properties": {
@@ -5500,6 +7749,9 @@
           "paymentMakerChecker": {
             "type": "boolean"
           },
+          "expenseMakerChecker": {
+            "type": "boolean"
+          },
           "version": {
             "type": "integer",
             "format": "int64"
@@ -5539,6 +7791,9 @@
             ]
           },
           "paymentMakerChecker": {
+            "type": "boolean"
+          },
+          "expenseMakerChecker": {
             "type": "boolean"
           },
           "version": {
@@ -5606,6 +7861,21 @@
           "version"
         ]
       },
+      "VisibilityRequest": {
+        "type": "object",
+        "properties": {
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "PRIVATE",
+              "RESIDENTS"
+            ]
+          }
+        },
+        "required": [
+          "visibility"
+        ]
+      },
       "PageResponsePlatformApartmentResponse": {
         "type": "object",
         "properties": {
@@ -5630,6 +7900,50 @@
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "Delivery": {
+        "type": "object",
+        "properties": {
+          "expenseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expenseNumber": {
+            "type": "string"
+          },
+          "deliveryDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "vendorName": {
+            "type": "string"
+          },
+          "litres": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "pricePerLitre": {
+            "type": "number"
+          },
+          "vehicleRef": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SUBMITTED",
+              "APPROVED",
+              "PARTIALLY_PAID",
+              "PAID",
+              "REJECTED",
+              "VOIDED"
+            ]
           }
         }
       },
@@ -6157,6 +8471,33 @@
           }
         }
       },
+      "PageResponseExpenseView": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseView"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "DueRow": {
         "type": "object",
         "properties": {
@@ -6329,6 +8670,16 @@
           },
           "reconciliation": {
             "$ref": "#/components/schemas/ReconciliationWarnings"
+          },
+          "expensesPaidInPeriod": {
+            "type": "number"
+          },
+          "unpaidCommitments": {
+            "type": "number"
+          },
+          "expensesAwaitingApproval": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -6439,7 +8790,8 @@
               "PAYMENT",
               "TRANSFER",
               "REVERSAL",
-              "SETTLEMENT"
+              "SETTLEMENT",
+              "EXPENSE_PAYMENT"
             ]
           },
           "sourceId": {
@@ -6458,7 +8810,9 @@
               "CHARGEBACK",
               "GATEWAY_FEE",
               "SETTLEMENT_OUT",
-              "SETTLEMENT_IN"
+              "SETTLEMENT_IN",
+              "EXPENSE_PAYMENT",
+              "EXPENSE_PAYMENT_REVERSAL"
             ]
           },
           "amount": {

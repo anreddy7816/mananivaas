@@ -33,6 +33,18 @@ Roles are per society membership; a user may hold several roles in one society a
 | PAYMENT_REFUND (provider refund of an online payment) | ✓ | | |
 | GATEWAY_CONFIGURE (link/suspend payment gateway; mock only until a provider is approved) | ✓ | | |
 | RECONCILE (bank statement import, matching, settlements, provider events, mock settlement) | ✓ | ✓ | |
+| **M4 — expenses, water, statements, exports** | | | |
+| EXPENSE_READ (expense register, vendors) | ✓ | ✓ | |
+| EXPENSE_WRITE (create/edit drafts, submit, attach evidence, add vendors) | ✓ | ✓ | |
+| EXPENSE_APPROVE (approve/reject; share evidence with residents) | ✓ | | |
+| EXPENSE_PAY (record expense payments) | ✓ | ✓ | |
+| EXPENSE_CORRECT (reverse an expense payment, void an unpaid expense) | ✓ | | |
+| EXPENSE_CATEGORY_WRITE (bilingual categories) | ✓ | | |
+| WATER_READ (tanker analytics; residents see approved deliveries only) | ✓ | ✓ | ✓ |
+| STATEMENT_READ (residents: published statements, category totals, shared evidence only) | ✓ | ✓ | ✓ |
+| STATEMENT_PREPARE (preview, lock a completed month as a new version) | ✓ | ✓ | |
+| STATEMENT_PUBLISH (publish to residents, reopen with a reason) | ✓ | | |
+| EXPORT (society-wide dues and expenses CSV/PDF; audited) | ✓ | ✓ | |
 
 **SUPER_ADMIN** (platform attribute, not a membership): onboard societies, suspend/reactivate, list operational
 metadata (name, code, status, flat count). **No** access to any tenant route unless separately invited as a member.
@@ -49,4 +61,7 @@ provider signature over the raw body and mapped to a society only through `gatew
 neighbour's order or receipt gets `404 PAYMENT_ORDER_NOT_FOUND` / `404 RECEIPT_NOT_FOUND`. Online payments cannot be
 manually reversed (`422 ONLINE_PAYMENT_USE_REFUND`).
 
-Later milestones add: expenses with maker-checker, statements and exports (M4).
+M4 rules: with `expenseMakerChecker` on (default), the person who created or submitted an expense cannot approve or reject it
+(`422 SELF_APPROVAL_NOT_ALLOWED`). While a month's statement is locked or published, cash movements dated in it are refused
+(`422 PERIOD_LOCKED`); provider events dated in it are booked on today's date. Residents get `404 STATEMENT_NOT_FOUND` for
+unpublished statements and `404 ATTACHMENT_NOT_FOUND` for private evidence.

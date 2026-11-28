@@ -6,7 +6,8 @@ Working name, not trademark-cleared. Specification: `Apartment_SaaS_Claude_Code_
 **Status:** milestones M0 (foundation), M1 (identity, tenant isolation, roles, onboarding/import),
 M2 (billing rules, invoices, dues, manual payments, allocations, bank/cash accounts, append-only cashbook, dashboard) and
 M3 (online payments through a **mock** gateway, verified webhooks, receipts with Telugu PDFs, refunds, settlements,
-bank statement reconciliation) are implemented and tested. Expenses/statements (M4) are **not built yet**.
+bank statement reconciliation) and M4 (expenses with maker-checker, water tanker analytics, monthly statements with
+lock/publish/reopen versions, CSV/PDF exports) are implemented and tested. M5 (notices, PWA, accessibility audit) is next.
 See `IMPLEMENTATION_STATUS.md`. No real payment provider is integrated; none will be without owner approval —
 the mock gateway is enabled only in the `dev`/`test` profiles and moves no real money.
 
@@ -40,7 +41,8 @@ docker compose up --build
   Green View also gets fictional M2 data: two months of ₹2,500 invoices, confirmed and pending payments, bank/cash accounts,
   plus (M3) a clearing account linked to the mock gateway: sign in as e.g. `resident50@greenview.test` → **Pay now** →
   mock checkout → the order page shows the server-confirmed result and the receipt PDF. Treasurers can simulate a settlement
-  and import a bank CSV under **Reconciliation**.
+  and import a bank CSV under **Reconciliation**. M4: last month has ₹87,500 of fictional paid expenses (10 water tankers);
+  treasurers lock it under **Statements**, administrators publish it, residents see it under **Society expenses** and **Water**.
   The seed runs only on an empty database, so recreate an older dev DB to see it.
 
 > Compose has not been executed on the authoring machine (Docker was unavailable there). The backend

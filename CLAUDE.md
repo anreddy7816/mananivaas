@@ -37,6 +37,10 @@ npm run e2e                                       # needs backend on :8080 with 
 * Webhooks: verify signature first (never store unverified), resolve tenant only via `gateway_accounts`, store once per
   provider event id, process idempotently; mismatches go to NEEDS_REVIEW with no money effect.
 * Receipts are issued in the same transaction as confirmation/capture; PDFs use the embedded Noto fonts via `ShapedTextWriter`.
+* Expenses: approval and payment are separate; no self-approval when `expenseMakerChecker` is on; corrections are reversals/voids.
+* Statements come only from the cashbook; locked/published months refuse back-dated cash movements (`PeriodLocks`): new posting
+  paths must call `requireOpen` (user-entered dates) or `openDate` (provider events). Residents see published versions only.
+* Attachments: type from magic bytes, private by default; residents only get RESIDENTS files of expenses in a published statement.
 * No resident PII in seed data; demo seed runs only in profile `dev`.
 * UI strings only in `frontend/src/i18n/*.json`; en-IN and te-IN must have identical keys (test enforces).
   Access token stays in memory; refresh token is an HttpOnly cookie.
