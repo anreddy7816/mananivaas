@@ -323,6 +323,7 @@ function Settlements() {
   return (
     <div className="panel">
       <h2>{t('recon.settlementsTitle')}</h2>
+      {(gateways.data ?? []).some((g) => g.provider !== 'MOCK' && g.status === 'ACTIVE') && <SettlementImport onDone={refresh} />}
       {mockActive && (
         <button type="button" className="btn btn-secondary btn-small" disabled={simulate.isPending} onClick={() => simulate.mutate()}>
           {t('recon.simulateSettlement')}
@@ -426,5 +427,23 @@ function ProviderEvents() {
         </div>
       )}
     </div>
+  );
+}
+
+/** Real providers: fetch and validate a provider settlement by its id (same checks as a settlement webhook). */
+function SettlementImport({ onDone }: { onDone: () => void }) {
+  const { t } = useTranslation();
+  const base = useApiBase();
+  const [id, setId] = useState('');
+  const run = useMutation({
+    mutationFn: () => api(base + '/settlements/import', { method: 'POST', body: JSON.stringify({ externalSettlementId: id.trim() }) }),
+    onSuccess: () => { setId(''); onDone(); },
+  });
+  return (
+    <form className="toolbar" onSubmit={(e) => { e.preventDefault(); run.mutate(); }}>
+      <Field label={t('recon.settlementId')} value={id} maxLength={100} placeholder="setl_..." onChange={(e) => setId(e.target.value)} />
+      <button className="btn btn-secondary btn-small" disabled={!id.trim() || run.isPending}>{t('recon.importSettlement')}</button>
+      <ErrorMessage error={run.error} />
+    </form>
   );
 }

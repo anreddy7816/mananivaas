@@ -264,7 +264,11 @@
       "INVALID_STATEMENT_STATE": "This action is not possible for the statement in its current state.",
       "INVALID_RANGE": "Choose a valid date range.",
       "TELUGU_INCOMPLETE": "Give both the Telugu title and text, or neither.",
-      "NOTICE_NOT_EDITABLE": "Only draft notices can be changed or published."
+      "NOTICE_NOT_EDITABLE": "Only draft notices can be changed or published.",
+      "PROVIDER_ACCOUNT_NOT_CONFIGURED": "No keys are configured for this provider account yet. Ask the platform operator.",
+      "MERCHANT_ALREADY_LINKED": "This provider account is already linked to a society.",
+      "CHECKOUT_SIGNATURE_INVALID": "The payment confirmation could not be verified. The payment will still be recorded if the provider confirms it.",
+      "VERIFICATION_REQUIRED": "Confirm both checks before activating."
     }
   },
   "status": {
@@ -564,14 +568,21 @@
   "gateway": {
     "title": "Online payments",
     "none": "Online payments are not linked.",
-    "help": "Only the mock (test) gateway is available until a real payment provider is approved and the society’s own bank account is verified. No real money moves.",
+    "help": "Use the mock gateway for testing (no real money). For Razorpay, the society needs its own Razorpay account (its own KYC, paying out to the society’s bank account); the platform operator adds its keys and verifies it before payments open.",
     "clearingAccount": "Clearing account (captures wait here)",
     "settlementAccount": "Society bank account (settlements arrive here)",
     "needClearing": "Create a CLEARING account and a BANK account in Bank & cash first.",
     "link": "Link mock gateway",
     "provider": "Provider",
     "merchantRef": "Merchant reference",
-    "suspend": "Suspend online payments"
+    "suspend": "Suspend online payments",
+    "providers": {
+      "MOCK": "Mock gateway (testing only)",
+      "RAZORPAY": "Razorpay (sandbox)"
+    },
+    "razorpayAccount": "Razorpay account id",
+    "razorpayHint": "Starts with acc_. Find it in the society’s Razorpay Dashboard. Keys are configured by the platform operator, never entered here.",
+    "pending": "{{provider}} account {{ref}} is linked and waiting for platform verification. Online payments open once it is verified."
   },
   "recon": {
     "title": "Reconciliation",
@@ -625,7 +636,9 @@
     "eventType": "Event",
     "attempts": "Attempts",
     "lastError": "Reason",
-    "retry": "Retry"
+    "retry": "Retry",
+    "settlementId": "Provider settlement id",
+    "importSettlement": "Import settlement"
   },
   "expenses": {
     "title": "Expenses",
@@ -790,5 +803,13 @@
     "installAndroid": "Android (Chrome): open the menu ⋮ and choose “Install app” or “Add to Home screen”.",
     "installIos": "iPhone (Safari): tap Share, then “Add to Home Screen”.",
     "installPrivacy": "The installed app stores only the app itself on your phone; your financial data is never kept offline."
+  },
+  "platformGateway": {
+    "title": "Payment provider links",
+    "help": "Activate a real provider only after confirming the society’s own KYC and that payouts go directly to the society’s bank account (never a pooled or developer account).",
+    "kyc": "The society’s KYC with the provider is complete",
+    "direct": "Payouts settle directly to the society’s own bank account",
+    "note": "Verification note (what was checked, by whom)",
+    "activate": "Activate"
   }
 }

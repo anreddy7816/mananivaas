@@ -7,6 +7,7 @@ import type { InvoiceSummary, OnlineAvailability, Page, PaymentOrder, PaymentQuo
 import { Empty, ErrorMessage, Field, Loading, SelectField } from '../../components/common';
 import { useMembership } from '../../components/Layout';
 import { formatDate } from '../../lib/format';
+import { openRazorpayCheckout } from './razorpayCheckout';
 import { formatPeriod, isZero, Money, MONEY_PATTERN, useApiBase, useIdempotencyKey } from '../billing/shared';
 
 /**
@@ -67,10 +68,22 @@ export function ResidentPayPage() {
       }),
     onSuccess: (order) => {
       renewKey();
-      if (order.checkout?.provider === 'MOCK') {
-        navigate(`/s/${apartmentId}/resident/pay/checkout/${order.checkout.checkoutRef}?order=${order.orderId}`);
+      const orderPage = `/s/${apartmentId}/resident/pay/orders/${order.orderId}`;
+      const c = order.checkout;
+      if (c?.provider === 'MOCK') {
+        navigate(`/s/${apartmentId}/resident/pay/checkout/${c.checkoutRef}?order=${order.orderId}`);
+      } else if (c?.provider === 'RAZORPAY') {
+        openRazorpayCheckout({ keyId: c.keyId, checkoutRef: c.checkoutRef, amountPaise: c.amountPaise, currency: c.currency, name: c.name },
+          async (ret) => {
+            if (ret) {
+              // The server verifies the signature and fetches the payment from Razorpay; this never marks it paid by itself.
+              await api(`${base}/payment-orders/${order.orderId}/checkout-return`, { method: 'POST', body: JSON.stringify(ret) })
+                .catch(() => undefined);
+            }
+            navigate(orderPage);
+          }).catch(() => navigate(orderPage));
       } else {
-        navigate(`/s/${apartmentId}/resident/pay/orders/${order.orderId}`);
+        navigate(orderPage);
       }
     },
   });

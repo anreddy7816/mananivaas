@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import type { Page, PlatformApartment } from '../../api/types';
 import { Empty, ErrorMessage, Field, Loading, Pager } from '../../components/common';
+import { GatewayLinks } from './GatewayLinks';
 
 export function PlatformPage() {
   const { t } = useTranslation();
@@ -83,6 +84,7 @@ export function PlatformPage() {
           {t('platform.create')}
         </button>
       </form>
+      <GatewayLinks />
     </section>
   );
 }

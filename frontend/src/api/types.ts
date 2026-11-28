@@ -374,7 +374,8 @@ export interface PaymentOrder {
   expiresAt: string;
   paidAt: string | null;
   failureReason: string | null;
-  checkout: { provider: string; checkoutRef: string } | null;
+  /** Public provider fields for hosted checkout (e.g. Razorpay keyId, amountPaise); never secrets. */
+  checkout: ({ provider: string; checkoutRef: string } & Record<string, string>) | null;
   payments: { paymentId: string; paymentNumber: string; amount: string; status: PaymentStatus; receiptId: string | null; receiptNo: string | null }[];
 }
 
