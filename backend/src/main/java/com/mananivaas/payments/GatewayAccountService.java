@@ -30,7 +30,9 @@ import jakarta.validation.constraints.NotNull;
 @Service
 public class GatewayAccountService {
 
-    public record CreateRequest(@NotBlank String provider, @NotNull UUID clearingAccountId, @NotNull UUID settlementAccountId) {
+    /** {@code merchantRef}: the provider account id (e.g. Razorpay acc_...); generated for the mock. */
+    public record CreateRequest(@NotBlank String provider, @NotNull UUID clearingAccountId, @NotNull UUID settlementAccountId,
+                                @jakarta.validation.constraints.Size(max = 100) String merchantRef) {
     }
 
     public record GatewayAccountView(UUID id, String provider, String merchantRef, GatewayAccount.Status status,
@@ -74,9 +76,16 @@ public class GatewayAccountService {
     public GatewayAccountView create(UUID apartmentId, CreateRequest req) {
         TenantPrincipal actor = access.require(apartmentId, Permission.GATEWAY_CONFIGURE);
         String provider = req.provider().trim().toUpperCase(Locale.ROOT);
-        if (!MockPaymentProvider.CODE.equals(provider) || providers.find(provider).isEmpty()) {
-            throw ApiException.unprocessable("PROVIDER_NOT_APPROVED",
-                    "Only the mock provider is available until a real provider is approved by the owner");
+        var impl = providers.find(provider).orElseThrow(() -> ApiException.unprocessable("PROVIDER_NOT_APPROVED",
+                "This payment provider is not enabled on this installation"));
+        boolean mock = MockPaymentProvider.CODE.equals(provider);
+        String merchantRef = mock ? MockPaymentProvider.newMerchantRef() : req.merchantRef() == null ? "" : req.merchantRef().trim();
+        if (!mock && (merchantRef.isEmpty() || !impl.supportsMerchant(merchantRef))) {
+            throw ApiException.unprocessable("PROVIDER_ACCOUNT_NOT_CONFIGURED",
+                    "No credentials are configured for this provider account; ask the platform operator to add them");
+        }
+        if (gateways.resolveMerchant(provider, merchantRef).isPresent()) {
+            throw ApiException.conflict("MERCHANT_ALREADY_LINKED", "This provider account is already linked to a society");
         }
         FinancialAccount clearing = cashbook.requireAccount(apartmentId, req.clearingAccountId());
         FinancialAccount settlement = cashbook.requireAccount(apartmentId, req.settlementAccountId());
@@ -89,12 +98,43 @@ public class GatewayAccountService {
         if (gateways.findByApartmentIdAndProviderAndStatus(apartmentId, provider, GatewayAccount.Status.ACTIVE).isPresent()) {
             throw ApiException.conflict("GATEWAY_ALREADY_ACTIVE", "An active link to this provider already exists");
         }
-        GatewayAccount g = gateways.save(new GatewayAccount(apartmentId, provider, MockPaymentProvider.newMerchantRef(),
-                GatewayAccount.Status.ACTIVE, clearing.getId(), settlement.getId(), actor.userId()));
+        // Real providers stay PENDING_VERIFICATION until the platform verifies KYC and direct settlement (spec §7).
+        GatewayAccount.Status status = impl.requiresVerification() ? GatewayAccount.Status.PENDING_VERIFICATION : GatewayAccount.Status.ACTIVE;
+        GatewayAccount g = gateways.save(new GatewayAccount(apartmentId, provider, merchantRef, status, clearing.getId(),
+                settlement.getId(), actor.userId()));
+        if (!mock) {
+            g.setSecretRef("config:app.payments." + provider.toLowerCase(Locale.ROOT) + ".accounts." + merchantRef);
+        }
         audit.record(apartmentId, "GATEWAY_ACCOUNT_LINKED", "GATEWAY_ACCOUNT", g.getId(), Map.of(
                 "provider", provider, "merchantRef", g.getMerchantRef(), "clearingAccount", clearing.getName(),
                 "settlementAccount", settlement.getName()));
         return view(g);
+    }
+
+    public record ActivateRequest(boolean kycVerified, boolean directSettlementVerified,
+                                  @NotBlank @jakarta.validation.constraints.Size(max = 500) String note) {
+    }
+
+    /**
+     * Platform super admin only: activates a real provider link after confirming the society's own KYC and
+     * that settlements go directly to the society's bank account (never a pooled or developer account).
+     */
+    @Transactional
+    public GatewayAccountView activate(UUID apartmentId, UUID id, ActivateRequest req, UUID superAdminId) {
+        if (!req.kycVerified() || !req.directSettlementVerified()) {
+            throw ApiException.unprocessable("VERIFICATION_REQUIRED", "Confirm both KYC and direct settlement before activating");
+        }
+        GatewayAccount g = gateways.findByApartmentIdAndId(apartmentId, id).orElseThrow(() -> ApiException.notFound("GATEWAY_ACCOUNT_NOT_FOUND"));
+        if (g.getStatus() != GatewayAccount.Status.PENDING_VERIFICATION) {
+            throw ApiException.unprocessable("INVALID_GATEWAY_STATE", "Only links awaiting verification can be activated");
+        }
+        if (gateways.findByApartmentIdAndProviderAndStatus(apartmentId, g.getProvider(), GatewayAccount.Status.ACTIVE).isPresent()) {
+            throw ApiException.conflict("GATEWAY_ALREADY_ACTIVE", "An active link to this provider already exists");
+        }
+        g.activate(superAdminId, java.time.Instant.now());
+        audit.recordAs(superAdminId, apartmentId, "GATEWAY_ACCOUNT_VERIFIED", "GATEWAY_ACCOUNT", g.getId(), Map.of(
+                "provider", g.getProvider(), "merchantRef", g.getMerchantRef(), "note", req.note().trim()));
+        return view(gateways.saveAndFlush(g));
     }
 
     @Transactional

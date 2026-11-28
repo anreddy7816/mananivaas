@@ -61,6 +61,9 @@ public class SecurityConfig {
                         // Provider callbacks: authenticated by signature over the raw body (WebhookService).
                         .requestMatchers(HttpMethod.POST, "/api/v1/webhooks/payments/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
+                        // Other actuator endpoints are never served to users on the API port (M6 security review);
+                        // scrape metrics through a separate management port if needed.
+                        .requestMatchers("/actuator/**").denyAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())

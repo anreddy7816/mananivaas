@@ -39,6 +39,29 @@ public interface PaymentProvider {
     /** @throws UnsupportedOperationException if the provider cannot refund through the API */
     RefundResult refund(String merchantRef, String externalPaymentId, long amountPaise, String idempotencyKey);
 
+    /** Public values the browser needs to open hosted checkout (never secrets). */
+    default Map<String, String> checkoutFields(String merchantRef, String externalOrderId, long amountPaise) {
+        return Map.of("provider", code(), "checkoutRef", externalOrderId);
+    }
+
+    /** Whether credentials for this merchant are configured, so a society can be linked to it. */
+    default boolean supportsMerchant(String merchantRef) {
+        return true;
+    }
+
+    /** Real providers need the platform to verify society KYC and direct settlement before activation (spec §7). */
+    default boolean requiresVerification() {
+        return false;
+    }
+
+    /**
+     * Verifies the signature the provider's checkout returns to the browser. A valid signature only
+     * triggers a server-side fetch; it never marks anything paid by itself.
+     */
+    default boolean verifyCheckoutReturn(String merchantRef, String externalOrderId, String externalPaymentId, String signature) {
+        return false;
+    }
+
     // ------------------------------------------------------------------ boundary models
 
     /** {@code receiptRef} is our order id; providers use it to deduplicate retries. */

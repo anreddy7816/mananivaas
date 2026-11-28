@@ -60,7 +60,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
             MissingServletRequestParameterException.class, MissingServletRequestPartException.class,
-            MissingRequestHeaderException.class})
+            MissingRequestHeaderException.class, org.springframework.web.bind.UnsatisfiedServletRequestParameterException.class})
     ProblemDetail malformed(Exception ex) {
         return ProblemFactory.of(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST", "Malformed request", List.of());
     }

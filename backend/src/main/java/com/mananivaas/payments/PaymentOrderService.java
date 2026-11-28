@@ -258,9 +258,10 @@ public class PaymentOrderService {
         }).toList();
         Map<String, String> checkout = null;
         if (o.getStatus() == PaymentOrder.Status.CREATED && o.getExternalOrderId() != null && clock.instant().isBefore(o.getExpiresAt())) {
-            checkout = new LinkedHashMap<>();
-            checkout.put("provider", o.getProvider());
-            checkout.put("checkoutRef", o.getExternalOrderId());
+            String merchantRef = gateways.findByApartmentIdAndId(apartmentId, o.getGatewayAccountId()).map(GatewayAccount::getMerchantRef).orElse(null);
+            checkout = providers.find(o.getProvider())
+                    .map(pr -> new LinkedHashMap<>(pr.checkoutFields(merchantRef, o.getExternalOrderId(), Money.toPaise(o.getAmount()))))
+                    .orElse(null);
         }
         String label = flatLabels.labels(apartmentId, List.of(o.getFlatId())).get(o.getFlatId());
         return new OrderView(o.getId(), o.getNumber(), o.getFlatId(), label, o.getAmount(), o.getCurrency(), o.getStatus(),

@@ -74,7 +74,7 @@ public class DemoBillingSeeder {
                 // M3: online payments through the MOCK gateway only (dev). Captures land in clearing, settle to the bank.
                 UUID clearing = cashbook.create(apartmentId, new CashbookService.CreateAccountRequest("Gateway clearing (mock)",
                         FinancialAccount.Type.CLEARING, null, opening, BigDecimal.ZERO.setScale(2))).id();
-                gateways.create(apartmentId, new GatewayAccountService.CreateRequest("MOCK", clearing, bank));
+                gateways.create(apartmentId, new GatewayAccountService.CreateRequest("MOCK", clearing, bank, null));
             }
             rules.create(apartmentId, new BillingRuleService.RuleRequest(BillingRule.Calculation.FIXED, new BigDecimal("2500.00"),
                     null, 10, opening));

@@ -41,6 +41,12 @@ public class GatewayAccount extends TenantEntity {
     @Column(name = "secret_ref")
     private String secretRef;
 
+    @Column(name = "verified_by")
+    private UUID verifiedBy;
+
+    @Column(name = "verified_at")
+    private java.time.Instant verifiedAt;
+
     @Version
     @Column(name = "version", nullable = false)
     private Long version;
@@ -59,6 +65,18 @@ public class GatewayAccount extends TenantEntity {
     }
 
     public void setStatus(Status status) { this.status = status; }
+
+    public void setSecretRef(String secretRef) { this.secretRef = secretRef; }
+
+    /** Platform verified KYC and direct settlement to the society's own bank account (spec §7). */
+    public void activate(UUID by, java.time.Instant at) {
+        this.status = Status.ACTIVE;
+        this.verifiedBy = by;
+        this.verifiedAt = at;
+    }
+
+    public UUID getVerifiedBy() { return verifiedBy; }
+    public java.time.Instant getVerifiedAt() { return verifiedAt; }
 
     public String getProvider() { return provider; }
     public String getMerchantRef() { return merchantRef; }

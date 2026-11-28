@@ -46,5 +46,13 @@ public class PaymentProviders {
         MockPaymentProvider mockPaymentProvider(PaymentProperties props, Clock clock, ObjectMapper json) {
             return new MockPaymentProvider(props.mock().webhookSecret(), props.mock().replayTolerance(), clock, json);
         }
+
+        /** Razorpay sandbox adapter: only when enabled and configured (test-mode keys unless the owner approved live). */
+        @Bean
+        @ConditionalOnProperty(prefix = "app.payments.razorpay", name = "enabled", havingValue = "true")
+        RazorpayPaymentProvider razorpayPaymentProvider(RazorpayProperties props, org.springframework.web.client.RestClient.Builder builder,
+                                                        ObjectMapper json, Clock clock) {
+            return new RazorpayPaymentProvider(props, builder, json, clock);
+        }
     }
 }
