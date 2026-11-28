@@ -41,6 +41,9 @@ npm run e2e                                       # needs backend on :8080 with 
 * Statements come only from the cashbook; locked/published months refuse back-dated cash movements (`PeriodLocks`): new posting
   paths must call `requireOpen` (user-entered dates) or `openDate` (provider events). Residents see published versions only.
 * Attachments: type from magic bytes, private by default; residents only get RESIDENTS files of expenses in a published statement.
+* Razorpay: built only from its public docs (ADR-0011); credentials per society from config/secret file keyed by `acc_...`,
+  never the DB; test keys only unless `live-approved`; new provider links need platform verification. `SecuritySweepIT`
+  must stay green (every tenant route 404 for other societies, 401 without token).
 * Notifications go through `notification_jobs` with a dedupe key; reminders only to the flat's billing-responsible member (no
   public shaming) and honour opt-out. The service worker never caches `/api`.
 * No resident PII in seed data; demo seed runs only in profile `dev`.

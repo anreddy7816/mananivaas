@@ -8,7 +8,10 @@ M2 (billing rules, invoices, dues, manual payments, allocations, bank/cash accou
 M3 (online payments through a **mock** gateway, verified webhooks, receipts with Telugu PDFs, refunds, settlements,
 bank statement reconciliation) and M4 (expenses with maker-checker, water tanker analytics, monthly statements with
 lock/publish/reopen versions, CSV/PDF exports) and M5 (bilingual notices, deduplicated dues reminders with opt-out, installable PWA,
-axe-clean accessibility, the full spec §10 end-to-end scenario) are implemented and tested. M6–M8 need owner approval.
+axe-clean accessibility, the full spec §10 end-to-end scenario) are implemented and tested. M6 adds a Razorpay **sandbox**
+adapter (test-mode keys only), a security review (`docs/security-review-m6.md`), an executed backup/restore drill and a
+prepared staging setup (`docs/deployment.md`); the staging deployment, a real Razorpay test account run, admin MFA and an
+independent security review are still open. M7–M8 need owner approval.
 See `IMPLEMENTATION_STATUS.md`. No real payment provider is integrated; none will be without owner approval —
 the mock gateway is enabled only in the `dev`/`test` profiles and moves no real money.
 

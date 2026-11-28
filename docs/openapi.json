@@ -52,6 +52,56 @@
         }
       }
     },
+    "/api/v1/platform/gateway-accounts/{apartmentId}/{id}/activate": {
+      "post": {
+        "tags": [
+          "platform-gateway-controller"
+        ],
+        "operationId": "activate",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayAccountView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/platform/apartments": {
       "get": {
         "tags": [
@@ -620,6 +670,47 @@
         }
       }
     },
+    "/api/v1/apartments/{apartmentId}/settlements/import": {
+      "post": {
+        "tags": [
+          "checkout-return-controller"
+        ],
+        "operationId": "importSettlement",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettlementImport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiveResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/apartments/{apartmentId}/reminders": {
       "post": {
         "tags": [
@@ -1174,6 +1265,56 @@
         "responses": {
           "201": {
             "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/payment-orders/{orderId}/checkout-return": {
+      "post": {
+        "tags": [
+          "checkout-return-controller"
+        ],
+        "operationId": "checkoutReturn",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutReturn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
             "content": {
               "*/*": {
                 "schema": {
@@ -3981,6 +4122,29 @@
         }
       }
     },
+    "/api/v1/platform/gateway-accounts": {
+      "get": {
+        "tags": [
+          "platform-gateway-controller"
+        ],
+        "operationId": "list_6",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LinkView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me": {
       "get": {
         "tags": [
@@ -4573,7 +4737,7 @@
         "tags": [
           "payment-controller"
         ],
-        "operationId": "list_6",
+        "operationId": "list_7",
         "parameters": [
           {
             "name": "apartmentId",
@@ -4735,7 +4899,7 @@
         "tags": [
           "payment-events-controller"
         ],
-        "operationId": "list_7",
+        "operationId": "list_8",
         "parameters": [
           {
             "name": "apartmentId",
@@ -4899,7 +5063,7 @@
         "tags": [
           "billing-controller"
         ],
-        "operationId": "list_8",
+        "operationId": "list_9",
         "parameters": [
           {
             "name": "apartmentId",
@@ -5387,7 +5551,7 @@
         "tags": [
           "audit-controller"
         ],
-        "operationId": "list_9",
+        "operationId": "list_10",
         "parameters": [
           {
             "name": "apartmentId",
@@ -5501,6 +5665,60 @@
           "eventId": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "ActivateRequest": {
+        "type": "object",
+        "properties": {
+          "kycVerified": {
+            "type": "boolean"
+          },
+          "directSettlementVerified": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "note"
+        ]
+      },
+      "GatewayAccountView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "merchantRef": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_VERIFICATION",
+              "ACTIVE",
+              "SUSPENDED"
+            ]
+          },
+          "clearingAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "settlementAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -6170,6 +6388,19 @@
           }
         }
       },
+      "SettlementImport": {
+        "type": "object",
+        "properties": {
+          "externalSettlementId": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "externalSettlementId"
+        ]
+      },
       "ReminderRequest": {
         "type": "object",
         "properties": {
@@ -6716,6 +6947,25 @@
             }
           }
         }
+      },
+      "CheckoutReturn": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "signature": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "paymentId",
+          "signature"
+        ]
       },
       "QuoteRequest": {
         "type": "object",
@@ -7401,6 +7651,11 @@
           "settlementAccountId": {
             "type": "string",
             "format": "uuid"
+          },
+          "merchantRef": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
           }
         },
         "required": [
@@ -7408,41 +7663,6 @@
           "provider",
           "settlementAccountId"
         ]
-      },
-      "GatewayAccountView": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "provider": {
-            "type": "string"
-          },
-          "merchantRef": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "PENDING_VERIFICATION",
-              "ACTIVE",
-              "SUSPENDED"
-            ]
-          },
-          "clearingAccountId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "settlementAccountId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
       },
       "CreateFlatRequest": {
         "type": "object",
@@ -8355,6 +8575,39 @@
         "required": [
           "visibility"
         ]
+      },
+      "LinkView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "apartmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "apartmentName": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "merchantRef": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "verifiedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "PageResponsePlatformApartmentResponse": {
         "type": "object",

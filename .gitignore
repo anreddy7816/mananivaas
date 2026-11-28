@@ -15,3 +15,11 @@ frontend/playwright-report/
 .classpath
 .project
 .settings/
+
+# Staging secrets and backups (never commit)
+infra/staging/secrets/
+infra/staging/.env.staging
+backups/
+*.dump.enc
+*.dump.enc.sha256
+*.pass

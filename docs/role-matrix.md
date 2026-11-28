@@ -52,7 +52,8 @@ Roles are per society membership; a user may hold several roles in one society a
 | NOTIFICATION_LOG_READ (delivery log) | ✓ | ✓ | |
 
 **SUPER_ADMIN** (platform attribute, not a membership): onboard societies, suspend/reactivate, list operational
-metadata (name, code, status, flat count). **No** access to any tenant route unless separately invited as a member.
+metadata (name, code, status, flat count), list payment provider links and activate a real provider link after confirming
+KYC and direct settlement (M6). **No** access to any tenant route unless separately invited as a member.
 
 Response rules: no membership in the society → `404 TENANT_NOT_FOUND`; member without permission → `403 PERMISSION_DENIED`;
 resident requesting a neighbour's flat → `404 FLAT_NOT_FOUND`. Suspended society → reads allowed, writes `403 TENANT_SUSPENDED`.

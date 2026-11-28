@@ -1,19 +1,20 @@
 # Implementation status
 
-Last updated: 2026-11-28 (M5). Legend: ✅ done and tested · 🟡 partial · ⬜ not started.
+Last updated: 2026-11-28 (M6, partial — see below). Legend: ✅ done and tested · 🟡 partial · ⬜ not started.
 
 ## Verified results (executed on the authoring machine, 2026-11-28)
 
 | Check | Command | Result |
 |---|---|---|
-| Backend unit tests | `./mvnw verify` (Surefire) | **68 passed**, 0 failed |
-| Backend integration tests (real PostgreSQL 18 local, `TEST_DATABASE_URL`) | `./mvnw verify` (Failsafe) | **81 passed**, 0 failed (incl. `NoticesRemindersIT` 3, `StatementIT` exit gate, `OnlinePaymentsIT` 19) |
+| Backend unit tests | `./mvnw verify` (Surefire) | **75 passed**, 0 failed (incl. `RazorpayPaymentProviderTest` 7) |
+| Backend integration tests (real PostgreSQL 18 local, `TEST_DATABASE_URL`) | `./mvnw verify` (Failsafe) | **85 passed**, 0 failed (incl. `RazorpayFlowIT`, `SecuritySweepIT` 3) |
 | Backend app start (dev profile, demo seed incl. M2–M5) on an empty DB | `java -jar target/*.jar` | Started; health UP; seed complete |
-| OpenAPI export | `GET /v3/api-docs` → `docs/openapi.json` | 103 paths (M1–M5) |
+| OpenAPI export | `GET /v3/api-docs` → `docs/openapi.json` | 107 paths (M1–M6) |
 | Frontend typecheck | `npm run typecheck` | clean |
 | Frontend unit tests | `npm test` | **23 passed** |
 | Frontend production build | `npm run build` | OK (main 531 kB / 166 kB gzip; Telugu 12 kB gzip loaded on demand; all other screens lazy-loaded) |
-| E2E (Playwright, Chromium, 360px + desktop) against live backend + dev seed | `npm run e2e` (backend with `AUTH_RATE_LIMIT_PER_MINUTE=1000`) | **28 passed**, 4 skipped by design (accessibility + spec §10 scenario run once at 360px), incl. **spec §10 full scenario** on a new society and **axe: 0 WCAG 2.1 A/AA violations** on all screens at 360px |
+| E2E (Playwright, Chromium, 360px + desktop) against live backend + dev seed | `npm run e2e` (backend with `AUTH_RATE_LIMIT_PER_MINUTE=1000`) | **28 passed**, 4 skipped by design (incl. spec §10 scenario, axe 0 violations) |
+| Backup/restore drill | `infra/backup/drill.sh` on the dev DB | **Passed**: 82 fingerprint lines identical; backup 8 s, restore 9 s; tampered file and wrong passphrase refused |
 | Docker Compose / Testcontainers | — | **Not executed**: Docker is not installed on this machine. Dockerfiles, compose and CI are untested. |
 
 Environment notes: JDK 22 used locally to compile Java 21 bytecode (no JDK 21 installed); PostgreSQL 18 on
@@ -129,8 +130,28 @@ port 5433 used for integration tests (CI uses Testcontainers `postgres:16-alpine
 - ✅ UI (en-IN + te-IN): notices page (residents + staff with delivery log), notices on resident home, dues reminders, reminder settings,
   profile page (language, reminder opt-out, install)
 
-## M6–M8
-- ⬜ M6–M8 owner-gated (provider approval, security review, backup drill, staging, pilot)
+## M6 — Sandbox provider, security review, backup/restore, staging (partial: owner-gated parts open)
+- ✅ **Razorpay sandbox adapter** (owner's choice), built only from Razorpay's public docs (ADR-0011): orders, payment/order
+  fetch, refunds with `X-Refund-Idempotency`, settlements from settlement + recon, Standard Checkout, webhook HMAC on raw body,
+  event-id dedupe, signed `created_at` replay window; per-society accounts with credentials from a mounted secret file
+  (never the DB); test-mode keys only unless `live-approved`; undocumented payloads (`settlement.processed`, `order.paid`)
+  not relied on — staff import settlements by id
+- ✅ `V6__razorpay_provider.sql`: provider RAZORPAY, verification fields; Razorpay links start PENDING_VERIFICATION and only the
+  platform super admin activates them after confirming KYC + direct settlement (audited)
+- ✅ Checkout return: Razorpay signature verified, then a server-side fetch; the browser never marks anything paid
+- ✅ UI: Razorpay Checkout launch, provider choice + account id in gateway setup, platform verification panel, settlement import
+- ✅ **Security review** (`docs/security-review-m6.md`): automated endpoint sweep (cross-tenant 404 on all tenant routes,
+  401 without token, actuator closed), npm audit clean, secret/SQL/log scans clean; fixed actuator exposure and a 500 on a
+  missing query parameter; open items listed (admin MFA **High**, malware scanning, shared rate limiting, …)
+- ✅ **Backup/restore**: encrypted (AES-256, PBKDF2) checksummed backups, restore-into-new-DB with cleanup, fingerprint drill —
+  executed and passed
+- ✅ **Staging prepared** (`infra/staging/`, `docs/deployment.md`): compose with secrets files, env template, Razorpay
+  sandbox setup and webhook events, CSP verification step, backup schedule, incident restore, rollback, monitoring
+- ⬜ Owner/external: run a real Razorpay **test-mode** account end to end (keys, webhook, settlement), staging deployment
+  (hosting, domain, credentials), independent security review/pen test, admin MFA
+
+## M7–M8
+- ⬜ M7–M8 owner-gated (live KYC/consent, controlled pilot, paid validation)
 
 ## Known limitations / defects
 - Rate limiter and invitation delivery are single-instance/in-process; email is sent after commit without an outbox

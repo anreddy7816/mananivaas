@@ -1,0 +1,54 @@
+# Staging stack (M6). Prepared and reviewed, NOT deployed by the authoring session: deployment needs the
+# owner's hosting choice and credentials (spec §0). Differences from the local stack:
+#   - default (production-like) profile: no demo seed, no mock gateway, no dev mailbox, OpenAPI off
+#   - Razorpay in TEST mode only; credentials come from a mounted secret file, never from git or env files
+#   - TLS terminates at the reverse proxy in front of `frontend` (see docs/deployment.md)
+#   docker compose -f infra/staging/docker-compose.staging.yml --env-file infra/staging/.env.staging up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: myapartment
+      POSTGRES_USER: myapartment
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    volumes: [dbdata:/var/lib/postgresql/data]
+    secrets: [db_password]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myapartment -d myapartment"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+    # no published port: only the backend reaches the database
+
+  backend:
+    build: ../../backend
+    depends_on:
+      db: { condition: service_healthy }
+    env_file: .env.staging
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/myapartment
+      DATABASE_USERNAME: myapartment
+      # Razorpay accounts (test-mode keys) and other secrets are read from the mounted file:
+      SPRING_CONFIG_IMPORT: optional:file:/run/secrets/app_secrets.yml
+      APP_PAYMENTS_RAZORPAY_ENABLED: "true"
+      APP_PAYMENTS_MOCK_ENABLED: "false"
+      OPENAPI_ENABLED: "false"
+      JAVA_TOOL_OPTIONS: -Djava.awt.headless=true
+    secrets: [app_secrets]
+    restart: unless-stopped
+    # no published port: nginx in `frontend` proxies /api
+
+  frontend:
+    build: ../../frontend
+    depends_on: [backend]
+    ports: ["127.0.0.1:8081:80"] # reverse proxy (TLS) forwards to this
+    restart: unless-stopped
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt        # created on the host from the secret manager; never committed
+  app_secrets:
+    file: ./secrets/app_secrets.yml         # see app_secrets.example.yml
+
+volumes:
+  dbdata:
