@@ -26,6 +26,7 @@ certification (spec §8); an external review is still required before live payme
 | 1 | `/actuator/info` (and any future actuator endpoint) reachable by any signed-in user | Low | `SecurityConfig`: actuator denied except health |
 | 2 | `GET /receipts` without `number` → HTTP 500 (unsatisfied parameter condition fell through to the generic handler) | Low | mapped to 400 `MALFORMED_REQUEST` |
 | 3 | nginx dropped security headers in locations with their own `add_header` (found in M5) | Medium | shared `security-headers.conf` included per location |
+| 4 | Client IP spoofable via `X-Forwarded-For` (left-most value trusted from any caller), defeating per-IP rate limits (found 2026-11-28) | Medium | trusted-proxy parsing (Tomcat RemoteIpValve), `ClientIpIT` (ADR-0014) |
 
 ## Verified controls
 
@@ -48,7 +49,7 @@ certification (spec §8); an external review is still required before live payme
 |---|---|---|---|
 | A | ~~Admin MFA is not implemented~~ — **closed 2026-11-28** (ADR-0012: TOTP enforced for admins, treasurers, super admins) | ~~High~~ | `MfaIT`, opt-in E2E; set `MFA_ENCRYPTION_KEY` per environment |
 | B | ~~No malware scanning of uploads~~ — **closed 2026-11-28** (ADR-0013: ClamAV, fail closed, infected files deleted) | ~~Medium~~ | `AttachmentScanIT`; confirm with the EICAR file on staging |
-| C | Rate limiter is in-process (per instance) and the webhook endpoint relies on the reverse proxy for rate limiting | Medium | shared limiter (DB/Redis) or proxy limits; document proxy config |
+| C | ~~Rate limiter is in-process; webhooks unlimited~~ — **closed 2026-11-28** (ADR-0014: PostgreSQL-backed shared limiter, webhook per-IP cap) | ~~Medium~~ | `RateLimiterIT`, `ClientIpIT`; proxy-level limits still advisable |
 | D | Razorpay Checkout CSP frame hosts are not documented by Razorpay | Low | confirm in sandbox via CSP violation reports (`docs/deployment.md` §2.8) |
 | E | Application connects with the schema-owner role | Low | separate migration and runtime roles (least privilege) |
 | F | Idempotency keys for manual payments are scoped per society + action, not per user | Low | keys are random 122-bit UUIDs from staff clients; scope per user if staff count grows |

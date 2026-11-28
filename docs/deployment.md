@@ -23,6 +23,12 @@ Status: prepared in M6, **not executed** — deploying needs the owner's hosting
    first start. Check: upload the standard EICAR anti-virus test file as an expense attachment; it must show "Blocked:
    a virus was found" and an `ATTACHMENT_QUARANTINED` audit entry. A normal PDF must become downloadable.
 
+**Client IP and rate limits (ADR-0014):** the TLS proxy must append the client address to `X-Forwarded-For`
+(Caddy and nginx `$proxy_add_x_forwarded_for` do). The backend trusts forwarding headers only from loopback and
+private-network proxies; if the proxy has a public address, set `SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES`. Verify:
+more quick wrong-password sign-ins than `AUTH_RATE_LIMIT_PER_MINUTE` from one browser must hit "Too many attempts". Optionally also limit
+`/api/v1/webhooks/` and `/api/v1/auth/` at the proxy (e.g. nginx `limit_req`).
+
 Flyway migrates the schema on start. Use a separate least-privilege database role for the application once
 migrations are applied (spec §8); the compose file uses the owner role for simplicity.
 

@@ -48,6 +48,8 @@ npm run e2e                                       # needs backend on :8080 with 
 * Admin MFA (ADR-0012): admin/treasurer tenant routes and every platform route require a session with the `mfa` claim when
   `app.mfa.enforced` (default true; off only in dev/test). New platform routes use `PlatformAdminGuard`. TOTP secrets are
   AES-GCM encrypted (`SecretBox`); never log codes, secrets or challenge tokens.
+* Rate limits (ADR-0014): use `RateLimiter.check` (shared PostgreSQL counters, hashed keys, own auto-commit pool); client IP
+  comes from `request.getRemoteAddr()` after Tomcat RemoteIpValve (trusted proxies only); never parse X-Forwarded-For yourself.
 * Notifications go through `notification_jobs` with a dedupe key; reminders only to the flat's billing-responsible member (no
   public shaming) and honour opt-out. The service worker never caches `/api`.
 * No resident PII in seed data; demo seed runs only in profile `dev`.
