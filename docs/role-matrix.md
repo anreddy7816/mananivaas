@@ -45,6 +45,11 @@ Roles are per society membership; a user may hold several roles in one society a
 | STATEMENT_PREPARE (preview, lock a completed month as a new version) | ✓ | ✓ | |
 | STATEMENT_PUBLISH (publish to residents, reopen with a reason) | ✓ | | |
 | EXPORT (society-wide dues and expenses CSV/PDF; audited) | ✓ | ✓ | |
+| **M5 — notices and reminders** | | | |
+| NOTICE_READ (residents: published notices only) | ✓ | ✓ | ✓ |
+| NOTICE_MANAGE (draft, publish, archive, email members) | ✓ | ✓ | |
+| REMINDER_SEND (dues reminder to a flat's billing-responsible member) | ✓ | ✓ | |
+| NOTIFICATION_LOG_READ (delivery log) | ✓ | ✓ | |
 
 **SUPER_ADMIN** (platform attribute, not a membership): onboard societies, suspend/reactivate, list operational
 metadata (name, code, status, flat count). **No** access to any tenant route unless separately invited as a member.

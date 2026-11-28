@@ -620,6 +620,46 @@
         }
       }
     },
+    "/api/v1/apartments/{apartmentId}/reminders": {
+      "post": {
+        "tags": [
+          "notice-controller"
+        ],
+        "operationId": "remind",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReminderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/apartments/{apartmentId}/reconciliation/matches": {
       "post": {
         "tags": [
@@ -1229,6 +1269,177 @@
         }
       }
     },
+    "/api/v1/apartments/{apartmentId}/notices": {
+      "get": {
+        "tags": [
+          "notice-controller"
+        ],
+        "operationId": "list_2",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NoticeView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "notice-controller"
+        ],
+        "operationId": "create_1",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoticeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/notices/{id}/publish": {
+      "post": {
+        "tags": [
+          "notice-controller"
+        ],
+        "operationId": "publish_1",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apartments/{apartmentId}/notices/{id}/archive": {
+      "post": {
+        "tags": [
+          "notice-controller"
+        ],
+        "operationId": "archive",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/apartments/{apartmentId}/mock-gateway/settle": {
       "post": {
         "tags": [
@@ -1364,7 +1575,7 @@
         "tags": [
           "member-controller"
         ],
-        "operationId": "list_2",
+        "operationId": "list_3",
         "parameters": [
           {
             "name": "apartmentId",
@@ -1453,7 +1664,7 @@
         "tags": [
           "member-controller"
         ],
-        "operationId": "create_1",
+        "operationId": "create_2",
         "parameters": [
           {
             "name": "apartmentId",
@@ -1995,7 +2206,7 @@
         "tags": [
           "flat-controller"
         ],
-        "operationId": "create_2",
+        "operationId": "create_3",
         "parameters": [
           {
             "name": "apartmentId",
@@ -2126,7 +2337,7 @@
         "tags": [
           "expense-controller"
         ],
-        "operationId": "list_3",
+        "operationId": "list_4",
         "parameters": [
           {
             "name": "apartmentId",
@@ -2225,7 +2436,7 @@
         "tags": [
           "expense-controller"
         ],
-        "operationId": "create_3",
+        "operationId": "create_4",
         "parameters": [
           {
             "name": "apartmentId",
@@ -2958,7 +3169,7 @@
         "tags": [
           "account-controller"
         ],
-        "operationId": "list_4",
+        "operationId": "list_5",
         "parameters": [
           {
             "name": "apartmentId",
@@ -2990,7 +3201,7 @@
         "tags": [
           "account-controller"
         ],
-        "operationId": "create_4",
+        "operationId": "create_5",
         "parameters": [
           {
             "name": "apartmentId",
@@ -3258,6 +3469,56 @@
         }
       }
     },
+    "/api/v1/apartments/{apartmentId}/notices/{id}": {
+      "patch": {
+        "tags": [
+          "notice-controller"
+        ],
+        "operationId": "update",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoticeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/apartments/{apartmentId}/members/{membershipId}": {
       "get": {
         "tags": [
@@ -3301,7 +3562,7 @@
         "tags": [
           "member-controller"
         ],
-        "operationId": "update",
+        "operationId": "update_1",
         "parameters": [
           {
             "name": "apartmentId",
@@ -3389,7 +3650,7 @@
         "tags": [
           "flat-controller"
         ],
-        "operationId": "update_1",
+        "operationId": "update_2",
         "parameters": [
           {
             "name": "apartmentId",
@@ -3536,7 +3797,7 @@
         "tags": [
           "expense-controller"
         ],
-        "operationId": "update_2",
+        "operationId": "update_3",
         "parameters": [
           {
             "name": "apartmentId",
@@ -3733,6 +3994,39 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dev/mailbox": {
+      "get": {
+        "tags": [
+          "dev-mailbox-controller"
+        ],
+        "operationId": "messages",
+        "parameters": [
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Message"
+                  }
                 }
               }
             }
@@ -4279,7 +4573,7 @@
         "tags": [
           "payment-controller"
         ],
-        "operationId": "list_5",
+        "operationId": "list_6",
         "parameters": [
           {
             "name": "apartmentId",
@@ -4441,7 +4735,7 @@
         "tags": [
           "payment-events-controller"
         ],
-        "operationId": "list_6",
+        "operationId": "list_7",
         "parameters": [
           {
             "name": "apartmentId",
@@ -4518,6 +4812,49 @@
         }
       }
     },
+    "/api/v1/apartments/{apartmentId}/notifications": {
+      "get": {
+        "tags": [
+          "notice-controller"
+        ],
+        "operationId": "deliveryLog",
+        "parameters": [
+          {
+            "name": "apartmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/JobView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/apartments/{apartmentId}/mock-gateway/checkout/{checkoutRef}": {
       "get": {
         "tags": [
@@ -4562,7 +4899,7 @@
         "tags": [
           "billing-controller"
         ],
-        "operationId": "list_7",
+        "operationId": "list_8",
         "parameters": [
           {
             "name": "apartmentId",
@@ -5050,7 +5387,7 @@
         "tags": [
           "audit-controller"
         ],
-        "operationId": "list_8",
+        "operationId": "list_9",
         "parameters": [
           {
             "name": "apartmentId",
@@ -5833,6 +6170,41 @@
           }
         }
       },
+      "ReminderRequest": {
+        "type": "object",
+        "properties": {
+          "flatIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 500,
+            "minItems": 0
+          }
+        }
+      },
+      "ReminderResult": {
+        "type": "object",
+        "properties": {
+          "queued": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "alreadySentToday": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "optedOut": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "noRecipient": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "MatchRequest": {
         "type": "object",
         "properties": {
@@ -6383,6 +6755,98 @@
             "items": {
               "$ref": "#/components/schemas/Line"
             }
+          }
+        }
+      },
+      "NoticeRequest": {
+        "type": "object",
+        "properties": {
+          "titleEn": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "bodyEn": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 0
+          },
+          "titleTe": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 0
+          },
+          "bodyTe": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 0
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "bodyEn",
+          "titleEn"
+        ]
+      },
+      "NoticeView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "titleEn": {
+            "type": "string"
+          },
+          "bodyEn": {
+            "type": "string"
+          },
+          "titleTe": {
+            "type": "string"
+          },
+          "bodyTe": {
+            "type": "string"
+          },
+          "hasTelugu": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED",
+              "ARCHIVED"
+            ]
+          },
+          "publishAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "emailResidents": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PublishRequest": {
+        "type": "object",
+        "properties": {
+          "publishAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "emailResidents": {
+            "type": "boolean"
           }
         }
       },
@@ -7642,11 +8106,11 @@
           "locale": {
             "type": "string",
             "pattern": "en-IN|te-IN"
+          },
+          "remindersOptOut": {
+            "type": "boolean"
           }
-        },
-        "required": [
-          "locale"
-        ]
+        }
       },
       "FlatRef": {
         "type": "object",
@@ -7687,6 +8151,9 @@
             "items": {
               "$ref": "#/components/schemas/MembershipView"
             }
+          },
+          "remindersOptOut": {
+            "type": "boolean"
           }
         }
       },
@@ -7752,6 +8219,13 @@
           "expenseMakerChecker": {
             "type": "boolean"
           },
+          "remindersEnabled": {
+            "type": "boolean"
+          },
+          "reminderOffsets": {
+            "type": "string",
+            "pattern": "^-?[0-9]{1,2}(,-?[0-9]{1,2}){0,5}$"
+          },
           "version": {
             "type": "integer",
             "format": "int64"
@@ -7795,6 +8269,12 @@
           },
           "expenseMakerChecker": {
             "type": "boolean"
+          },
+          "remindersEnabled": {
+            "type": "boolean"
+          },
+          "reminderOffsets": {
+            "type": "string"
           },
           "version": {
             "type": "integer",
@@ -7900,6 +8380,26 @@
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string"
+          },
+          "template": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         }
       },
@@ -8292,6 +8792,42 @@
           },
           "provider": {
             "type": "string"
+          }
+        }
+      },
+      "JobView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "template": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "recipientName": {
+            "type": "string"
+          },
+          "flatLabel": {
+            "type": "string"
+          },
+          "attempts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastError": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

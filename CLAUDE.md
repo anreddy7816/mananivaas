@@ -13,7 +13,7 @@ SPRING_PROFILES_ACTIVE=dev DATABASE_URL=... ./mvnw spring-boot:run
 
 # frontend
 cd frontend && npm run typecheck && npm test && npm run build
-npm run e2e                                       # needs backend on :8080 with dev seed
+npm run e2e                                       # needs backend on :8080 with dev seed and AUTH_RATE_LIMIT_PER_MINUTE=1000
 ```
 
 ## Invariants (do not break)
@@ -41,6 +41,8 @@ npm run e2e                                       # needs backend on :8080 with 
 * Statements come only from the cashbook; locked/published months refuse back-dated cash movements (`PeriodLocks`): new posting
   paths must call `requireOpen` (user-entered dates) or `openDate` (provider events). Residents see published versions only.
 * Attachments: type from magic bytes, private by default; residents only get RESIDENTS files of expenses in a published statement.
+* Notifications go through `notification_jobs` with a dedupe key; reminders only to the flat's billing-responsible member (no
+  public shaming) and honour opt-out. The service worker never caches `/api`.
 * No resident PII in seed data; demo seed runs only in profile `dev`.
 * UI strings only in `frontend/src/i18n/*.json`; en-IN and te-IN must have identical keys (test enforces).
   Access token stays in memory; refresh token is an HttpOnly cookie.

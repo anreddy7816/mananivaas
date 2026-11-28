@@ -1,19 +1,19 @@
 # Implementation status
 
-Last updated: 2026-11-28 (M4). Legend: ✅ done and tested · 🟡 partial · ⬜ not started.
+Last updated: 2026-11-28 (M5). Legend: ✅ done and tested · 🟡 partial · ⬜ not started.
 
 ## Verified results (executed on the authoring machine, 2026-11-28)
 
 | Check | Command | Result |
 |---|---|---|
-| Backend unit tests | `./mvnw verify` (Surefire) | **68 passed**, 0 failed (incl. receipt and statement PDF rendering, bank statement parser, mock signature) |
-| Backend integration tests (real PostgreSQL 18 local, `TEST_DATABASE_URL`) | `./mvnw verify` (Failsafe) | **78 passed**, 0 failed (incl. `StatementIT` exit gate, `ExpensesIT` 6, `OnlinePaymentsIT` 19, `BankReconciliationIT` 3) |
-| Backend app start (dev profile, demo seed incl. M2–M4) on an empty DB | `java -jar target/*.jar` | Started; health UP; dashboard via curl = ₹1,25,000 billed / ₹1,10,000 collected / ₹15,000 due; last-month preview: 10 tankers, 1,20,000 L, ₹28,000, ₹0.2333/L, expenses ₹87,500, books balance |
-| OpenAPI export | `GET /v3/api-docs` → `docs/openapi.json` | 96 paths (M1–M4) |
+| Backend unit tests | `./mvnw verify` (Surefire) | **68 passed**, 0 failed |
+| Backend integration tests (real PostgreSQL 18 local, `TEST_DATABASE_URL`) | `./mvnw verify` (Failsafe) | **81 passed**, 0 failed (incl. `NoticesRemindersIT` 3, `StatementIT` exit gate, `OnlinePaymentsIT` 19) |
+| Backend app start (dev profile, demo seed incl. M2–M5) on an empty DB | `java -jar target/*.jar` | Started; health UP; seed complete |
+| OpenAPI export | `GET /v3/api-docs` → `docs/openapi.json` | 103 paths (M1–M5) |
 | Frontend typecheck | `npm run typecheck` | clean |
 | Frontend unit tests | `npm test` | **23 passed** |
-| Frontend production build | `npm run build` | OK (main 595 kB / 179 kB gzip; staff, payment, expense and statement screens lazy-loaded, 0.6–4.3 kB gzip each) |
-| E2E (Playwright, Chromium, 360px + desktop) against live backend + dev seed | `npm run e2e` | **24 passed** (M1–M4). One M4 test failed once on the first run after a cold Vite start and passed on every later run (full suite again 24/24; M4 spec repeated 3× per viewport 18/18) |
+| Frontend production build | `npm run build` | OK (main 531 kB / 166 kB gzip; Telugu 12 kB gzip loaded on demand; all other screens lazy-loaded) |
+| E2E (Playwright, Chromium, 360px + desktop) against live backend + dev seed | `npm run e2e` (backend with `AUTH_RATE_LIMIT_PER_MINUTE=1000`) | **28 passed**, 4 skipped by design (accessibility + spec §10 scenario run once at 360px), incl. **spec §10 full scenario** on a new society and **axe: 0 WCAG 2.1 A/AA violations** on all screens at 360px |
 | Docker Compose / Testcontainers | — | **Not executed**: Docker is not installed on this machine. Dockerfiles, compose and CI are untested. |
 
 Environment notes: JDK 22 used locally to compile Java 21 bytecode (no JDK 21 installed); PostgreSQL 18 on
@@ -108,8 +108,28 @@ port 5433 used for integration tests (CI uses Testcontainers `postgres:16-alpine
   maker-checker settings
 - ✅ Dev seed: last month ₹87,500 of fictional paid expenses incl. 10 tankers; this month one approved-unpaid and one awaiting approval
 
-## M5–M8
-- ⬜ M5 notices and reminders, PWA shell, accessibility audit (axe), full spec §10 E2E scenario, bundle splitting
+## M5 — Notices, reminders, PWA, accessibility, spec §10 E2E
+- ✅ **Exit gate:** `m5-spec-scenario` E2E (new society via platform → admin imports 50 flats → 50 invoices → resident pays via mock,
+  reload shows receipt RCP-000001 → treasurer records a 12,000 L tanker → admin approves, locks and publishes the month → resident sees
+  approved totals in English and Telugu) and `m5-accessibility` (axe, WCAG 2.1 A/AA, 360px: login, all ten primary screens, supporting
+  pages, an open tanker form, Telugu variants) — both pass
+- ✅ Schema `V5__notices_reminders.sql`: notices (en + optional te pair), notification_jobs (unique dedupe key per society, status,
+  attempts, retry), reminder settings per society (off by default, offsets in days), per-user reminder opt-out
+- ✅ Notices: draft → publish now/scheduled → archive; residents see published ones; Telugu fallback marked "English only"; optional
+  one-time email to all members (deduplicated per notice and person)
+- ✅ Reminders: only to the flat's own billing-responsible member, never naming other flats (no public shaming); manual (per flat or all
+  overdue, once per flat per day) and scheduled daily (per invoice and offset, once); opt-out honoured at queue and send time; delivery
+  log (staff); all queuing audited
+- ✅ Notification dispatcher: SKIP LOCKED claims, backoff, DEAD after 6 attempts, addresses resolved at send time
+- ✅ Dev-only mailbox endpoint (profile `dev`, super admin, in-memory gateway only) used by the scenario E2E to read invitation links
+- ✅ PWA: manifest, generated icons (incl. maskable), service worker caching only the static shell (never `/api`), install instructions
+- ✅ nginx: security headers now apply to every location (they were dropped where a location set its own headers); `sw.js` revalidated
+- ✅ Accessibility: scrollable tables keyboard-focusable with visible focus; all screens labelled/landmarked (axe clean)
+- ✅ Performance: Telugu translations and all secondary screens load on demand
+- ✅ UI (en-IN + te-IN): notices page (residents + staff with delivery log), notices on resident home, dues reminders, reminder settings,
+  profile page (language, reminder opt-out, install)
+
+## M6–M8
 - ⬜ M6–M8 owner-gated (provider approval, security review, backup drill, staging, pilot)
 
 ## Known limitations / defects
@@ -133,8 +153,12 @@ port 5433 used for integration tests (CI uses Testcontainers `postgres:16-alpine
   data (recreate the dev DB to see it).
 - Staff who are also residents of a large society: resident home looks up own flats in the first 50 dues rows.
 - Telugu strings are machine-authored drafts and **need native-speaker review** (spec §9).
-- Main JS chunk 168 kB gzip (mostly both locale bundles); further splitting planned in M5.
-- Accessibility: labelled fields, focus styles, 44px targets, skip link, text (not colour-only) statuses; no automated axe audit yet.
+- Main JS chunk 166 kB gzip (React and libraries); Telugu and secondary screens are split out.
+- Accessibility: axe (WCAG 2.1 A/AA) clean at 360px; a manual screen-reader pass and native-speaker review are still pending.
+- The auth rate limit (per IP, includes token refresh) must be raised for the E2E backend (`AUTH_RATE_LIMIT_PER_MINUTE=1000`); a whole
+  browser suite from one machine exceeds the dev default of 30/min.
+- Email/in-app only: SMS/WhatsApp reminders need an approved provider (P1). The dev mailbox endpoint exists only in the `dev` profile.
+- PWA offline mode shows the shell and an offline banner; no data is available offline by design.
 
 ## Decisions awaiting owner confirmation (spec §13)
 Product/legal name; payment provider and settlement model; billing responsibility/partial/advance/late-fee rules

@@ -7,7 +7,8 @@ Working name, not trademark-cleared. Specification: `Apartment_SaaS_Claude_Code_
 M2 (billing rules, invoices, dues, manual payments, allocations, bank/cash accounts, append-only cashbook, dashboard) and
 M3 (online payments through a **mock** gateway, verified webhooks, receipts with Telugu PDFs, refunds, settlements,
 bank statement reconciliation) and M4 (expenses with maker-checker, water tanker analytics, monthly statements with
-lock/publish/reopen versions, CSV/PDF exports) are implemented and tested. M5 (notices, PWA, accessibility audit) is next.
+lock/publish/reopen versions, CSV/PDF exports) and M5 (bilingual notices, deduplicated dues reminders with opt-out, installable PWA,
+axe-clean accessibility, the full spec §10 end-to-end scenario) are implemented and tested. M6–M8 need owner approval.
 See `IMPLEMENTATION_STATUS.md`. No real payment provider is integrated; none will be without owner approval —
 the mock gateway is enabled only in the `dev`/`test` profiles and moves no real money.
 
@@ -79,7 +80,8 @@ TEST_DATABASE_URL=jdbc:postgresql://localhost:5432/myapartment_test TEST_DATABAS
 cd frontend
 npm run typecheck && npm test && npm run build
 
-# End-to-end (backend running on :8080 with the dev seed; Playwright starts Vite)
+# End-to-end (backend running on :8080 with the dev seed; Playwright starts Vite). Start that backend with
+# AUTH_RATE_LIMIT_PER_MINUTE=1000: the suite refreshes sessions far more often than the dev default of 30/min allows.
 npx playwright install chromium
 npm run e2e
 ```
