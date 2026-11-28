@@ -22,10 +22,26 @@ public class JobsConfig {
 
     private final PaymentJobs paymentJobs;
     private final OutboxDispatcher outbox;
+    private final com.mananivaas.notifications.NotificationJobs notifications;
+    private final com.mananivaas.notices.ReminderService reminders;
 
-    public JobsConfig(PaymentJobs paymentJobs, OutboxDispatcher outbox) {
+    public JobsConfig(PaymentJobs paymentJobs, OutboxDispatcher outbox, com.mananivaas.notifications.NotificationJobs notifications,
+                      com.mananivaas.notices.ReminderService reminders) {
         this.paymentJobs = paymentJobs;
         this.outbox = outbox;
+        this.notifications = notifications;
+        this.reminders = reminders;
+    }
+
+    @Scheduled(fixedDelayString = "${app.jobs.notification-interval:PT30S}", initialDelayString = "PT15S")
+    void dispatchNotifications() {
+        run("notifications", notifications::dispatch);
+    }
+
+    /** Scheduled dues reminders once a day (societies opt in; default off). */
+    @Scheduled(cron = "${app.jobs.reminder-cron:0 30 9 * * *}", zone = "Asia/Kolkata")
+    void queueReminders() {
+        run("reminders", reminders::runSchedule);
     }
 
     @Scheduled(fixedDelayString = "${app.jobs.event-retry-interval:PT30S}", initialDelayString = "PT20S")

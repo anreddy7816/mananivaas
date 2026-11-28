@@ -66,7 +66,16 @@ public enum Permission {
     /** Publish to residents and reopen with a reason. */
     STATEMENT_PUBLISH(APARTMENT_ADMIN),
     /** Society-wide CSV/PDF exports (dues, expenses). */
-    EXPORT(APARTMENT_ADMIN, TREASURER);
+    EXPORT(APARTMENT_ADMIN, TREASURER),
+    // ---- M5: notices and reminders ----
+    /** Published notices (residents see published ones only). */
+    NOTICE_READ(APARTMENT_ADMIN, TREASURER, RESIDENT),
+    /** Draft, publish and archive bilingual notices. */
+    NOTICE_MANAGE(APARTMENT_ADMIN, TREASURER),
+    /** Queue a dues reminder to a flat's billing-responsible member (never broadcast to others). */
+    REMINDER_SEND(APARTMENT_ADMIN, TREASURER),
+    /** Notification delivery log. */
+    NOTIFICATION_LOG_READ(APARTMENT_ADMIN, TREASURER);
 
     private final Set<Role> roles;
 

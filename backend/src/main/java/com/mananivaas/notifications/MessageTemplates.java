@@ -37,6 +37,18 @@ final class MessageTemplates {
                     : new Rendered(p.get("apartmentName") + " — receipt " + p.get("receiptNo"),
                             "We have received " + p.get("amount") + " for flat " + p.get("flat") + ". Receipt number: "
                                     + p.get("receiptNo") + ".\nView or download the receipt in the app:\n" + p.get("link"));
+            // Sent only to the flat's own billing-responsible member; never names other flats (no public shaming).
+            case DUES_REMINDER -> te
+                    ? new Rendered(p.get("apartmentName") + " — బాకీ గుర్తుచేత",
+                            "ఫ్లాట్ " + p.get("flat") + " కు " + p.get("amount") + " బాకీ ఉంది (పాత గడువు తేదీ " + p.get("dueDate") + ").\n"
+                                    + "యాప్‌లో ఆన్‌లైన్‌లో చెల్లించండి లేదా సొసైటీకి నేరుగా చెల్లించండి:\n" + p.get("link")
+                                    + "\n\nఇప్పటికే చెల్లించి ఉంటే, దయచేసి ఈ సందేశాన్ని విస్మరించండి. గుర్తుచేతలు వద్దనుకుంటే మీ ప్రొఫైల్‌లో మార్చండి.")
+                    : new Rendered(p.get("apartmentName") + " — dues reminder",
+                            "Flat " + p.get("flat") + " has " + p.get("amount") + " outstanding (oldest due date " + p.get("dueDate") + ").\n"
+                                    + "Pay online in the app or pay the society directly:\n" + p.get("link")
+                                    + "\n\nIf you have already paid, please ignore this message. You can turn reminders off in your profile.");
+            // Title/body are already localized by the sender (English fallback when no Telugu version exists).
+            case NOTICE_PUBLISHED -> new Rendered(p.get("apartmentName") + " — " + p.get("title"), p.get("body") + "\n\n" + p.get("link"));
         };
     }
 }

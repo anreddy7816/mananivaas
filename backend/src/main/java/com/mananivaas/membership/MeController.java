@@ -42,10 +42,11 @@ public class MeController {
     }
 
     public record MeResponse(UUID id, String fullName, String email, String mobile, String locale, boolean superAdmin,
-                             List<MembershipView> memberships) {
+                             List<MembershipView> memberships, boolean remindersOptOut) {
     }
 
-    public record PreferencesRequest(@NotNull @Pattern(regexp = "en-IN|te-IN") String locale) {
+    /** Both fields optional; only the ones sent are changed. */
+    public record PreferencesRequest(@Pattern(regexp = "en-IN|te-IN") String locale, Boolean remindersOptOut) {
     }
 
     private final UserRepository users;
@@ -83,13 +84,19 @@ public class MeController {
             return new MembershipView(a.getId(), a.getName(), a.getCode(), a.getStatus(), roles, refs);
         }).sorted(Comparator.comparing(MembershipView::apartmentName)).toList();
         return new MeResponse(user.getId(), user.getFullName(), user.getEmail(), user.getMobile(), user.getLocale(),
-                user.isSuperAdmin(), views);
+                user.isSuperAdmin(), views, user.isRemindersOptOut());
     }
 
     @PatchMapping("/preferences")
     @Transactional
     public MeResponse preferences(@Valid @RequestBody PreferencesRequest req) {
-        currentUser().setLocale(req.locale());
+        User user = currentUser();
+        if (req.locale() != null) {
+            user.setLocale(req.locale());
+        }
+        if (req.remindersOptOut() != null) {
+            user.setRemindersOptOut(req.remindersOptOut());
+        }
         return me();
     }
 

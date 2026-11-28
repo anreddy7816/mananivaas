@@ -43,7 +43,9 @@ class SchemaIT extends AbstractIntegrationTest {
                 "settlement_items", "bank_imports", "bank_statement_lines", "reconciliation_matches",
                 // M4
                 "vendors", "expense_categories", "expenses", "expense_payments", "tanker_deliveries", "attachments",
-                "attachment_contents", "monthly_statements");
+                "attachment_contents", "monthly_statements",
+                // M5
+                "notices", "notification_jobs");
     }
 
     @Test

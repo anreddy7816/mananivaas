@@ -28,16 +28,19 @@ import jakarta.validation.constraints.Size;
 public class SettingsController {
 
     public record SettingsResponse(UUID id, String name, String code, String address, String timezone, String defaultLocale,
-                                   Apartment.Status status, boolean paymentMakerChecker, boolean expenseMakerChecker, Long version) {
+                                   Apartment.Status status, boolean paymentMakerChecker, boolean expenseMakerChecker,
+                                   boolean remindersEnabled, String reminderOffsets, Long version) {
         static SettingsResponse of(Apartment a) {
             return new SettingsResponse(a.getId(), a.getName(), a.getCode(), a.getAddress(), a.getTimezone(),
-                    a.getDefaultLocale(), a.getStatus(), a.isPaymentMakerChecker(), a.isExpenseMakerChecker(), a.getVersion());
+                    a.getDefaultLocale(), a.getStatus(), a.isPaymentMakerChecker(), a.isExpenseMakerChecker(),
+                    a.isRemindersEnabled(), a.getReminderOffsets(), a.getVersion());
         }
     }
 
     public record SettingsPatch(@Size(min = 2, max = 200) String name, @Size(max = 500) String address,
                                 @Pattern(regexp = "en-IN|te-IN") String defaultLocale, Boolean paymentMakerChecker,
-                                Boolean expenseMakerChecker,
+                                Boolean expenseMakerChecker, Boolean remindersEnabled,
+                                @Pattern(regexp = "^-?[0-9]{1,2}(,-?[0-9]{1,2}){0,5}$") String reminderOffsets,
                                 @NotNull Long version) {
     }
 
@@ -86,6 +89,14 @@ public class SettingsController {
         if (req.expenseMakerChecker() != null && req.expenseMakerChecker() != a.isExpenseMakerChecker()) {
             changes.put("expenseMakerChecker", req.expenseMakerChecker());
             a.setExpenseMakerChecker(req.expenseMakerChecker());
+        }
+        if (req.remindersEnabled() != null && req.remindersEnabled() != a.isRemindersEnabled()) {
+            changes.put("remindersEnabled", req.remindersEnabled());
+            a.setRemindersEnabled(req.remindersEnabled());
+        }
+        if (req.reminderOffsets() != null && !req.reminderOffsets().equals(a.getReminderOffsets())) {
+            changes.put("reminderOffsets", req.reminderOffsets());
+            a.setReminderOffsets(req.reminderOffsets());
         }
         if (!changes.isEmpty()) {
             audit.record(apartmentId, "SETTINGS_UPDATED", "APARTMENT", apartmentId, changes);

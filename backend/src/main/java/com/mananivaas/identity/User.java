@@ -38,6 +38,10 @@ public class User extends BaseEntity {
     @Column(name = "locale", nullable = false)
     private String locale = "en-IN";
 
+    /** Opt-out of payment reminder email (spec §2); security email is always sent. */
+    @Column(name = "reminders_opt_out", nullable = false)
+    private boolean remindersOptOut = false;
+
     @Column(name = "platform_role")
     private String platformRole;
 
@@ -99,6 +103,8 @@ public class User extends BaseEntity {
     public Long getVersion() { return version; }
 
     public void setLocale(String locale) { this.locale = locale; }
+    public boolean isRemindersOptOut() { return remindersOptOut; }
+    public void setRemindersOptOut(boolean v) { this.remindersOptOut = v; }
     public void setEmail(String email) { this.email = email; }
     public void setMobile(String mobile) { this.mobile = mobile; }
 }

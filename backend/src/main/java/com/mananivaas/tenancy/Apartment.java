@@ -47,6 +47,13 @@ public class Apartment extends BaseEntity {
     @Column(name = "expense_maker_checker", nullable = false)
     private boolean expenseMakerChecker = true;
 
+    /** Scheduled due/overdue reminders (off by default). Offsets are days relative to the due date. */
+    @Column(name = "reminders_enabled", nullable = false)
+    private boolean remindersEnabled = false;
+
+    @Column(name = "reminder_offsets", nullable = false)
+    private String reminderOffsets = "-3,3,10";
+
     @Version
     @Column(name = "version", nullable = false)
     private Long version;
@@ -95,4 +102,8 @@ public class Apartment extends BaseEntity {
     public void setPaymentMakerChecker(boolean v) { this.paymentMakerChecker = v; }
     public boolean isExpenseMakerChecker() { return expenseMakerChecker; }
     public void setExpenseMakerChecker(boolean v) { this.expenseMakerChecker = v; }
+    public boolean isRemindersEnabled() { return remindersEnabled; }
+    public void setRemindersEnabled(boolean v) { this.remindersEnabled = v; }
+    public String getReminderOffsets() { return reminderOffsets; }
+    public void setReminderOffsets(String v) { this.reminderOffsets = v; }
 }
