@@ -20,9 +20,15 @@ import org.hibernate.annotations.Immutable;
 @Table(name = "cashbook_entries")
 public class CashbookEntry extends TenantEntity {
 
-    public enum SourceType { ACCOUNT_OPENING, PAYMENT, TRANSFER }
+    public enum SourceType { ACCOUNT_OPENING, PAYMENT, TRANSFER, REVERSAL, SETTLEMENT }
 
-    public enum Kind { OPENING_BALANCE, RECEIPT, RECEIPT_REVERSAL, TRANSFER_OUT, TRANSFER_IN }
+    /**
+     * Income: RECEIPT, RECEIPT_REVERSAL, REFUND, CHARGEBACK (negative). Expense: GATEWAY_FEE.
+     * Internal movements excluded from income/expense: TRANSFER_*, SETTLEMENT_* (clearing -> bank).
+     * Baseline, never income: OPENING_BALANCE.
+     */
+    public enum Kind { OPENING_BALANCE, RECEIPT, RECEIPT_REVERSAL, TRANSFER_OUT, TRANSFER_IN,
+        REFUND, CHARGEBACK, GATEWAY_FEE, SETTLEMENT_OUT, SETTLEMENT_IN }
 
     @Column(name = "account_id", nullable = false)
     private UUID accountId;

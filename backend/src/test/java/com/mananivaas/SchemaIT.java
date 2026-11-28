@@ -36,7 +36,10 @@ class SchemaIT extends AbstractIntegrationTest {
         List<String> tables = jdbc.queryForList(
                 "SELECT tablename FROM pg_tables WHERE schemaname = current_schema()", String.class);
         assertThat(tables).contains("apartments", "users", "memberships", "blocks", "flats", "flat_members",
-                "invitations", "import_batches", "audit_events", "outbox_events", "refresh_tokens");
+                "invitations", "import_batches", "audit_events", "outbox_events", "refresh_tokens",
+                // M3
+                "gateway_accounts", "payment_orders", "payment_reversals", "receipts", "webhook_events", "settlements",
+                "settlement_items", "bank_imports", "bank_statement_lines", "reconciliation_matches");
     }
 
     @Test

@@ -13,4 +13,4 @@ RUN useradd --system --uid 10001 app
 USER app
 COPY --from=build /app.jar /app/app.jar
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-Djava.awt.headless=true", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]

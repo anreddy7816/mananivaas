@@ -34,7 +34,16 @@ public class DashboardController {
                             BigDecimal collectedAgainstPeriod, BigDecimal outstandingInPeriod, BigDecimal arrears,
                             BigDecimal totalOutstanding, BigDecimal advanceCredit, BigDecimal receiptsInPeriod,
                             long pendingConfirmations, BigDecimal pendingAmount, BigDecimal cashBalance,
-                            BigDecimal bankBalance, List<AccountBalance> accounts) {
+                            BigDecimal bankBalance, BigDecimal clearingBalance, List<AccountBalance> accounts,
+                            ReconciliationWarnings reconciliation) {
+    }
+
+    /** Items needing a treasurer's attention; counts only, no personal data. */
+    public record ReconciliationWarnings(long unmatchedBankLines, long settlementDiscrepancies, long paymentEventsNeedingReview,
+                                         long staleOnlineOrders, long pendingRefunds) {
+        public long total() {
+            return unmatchedBankLines + settlementDiscrepancies + paymentEventsNeedingReview + staleOnlineOrders + pendingRefunds;
+        }
     }
 
     private final TenantAccess access;
@@ -66,14 +75,14 @@ public class DashboardController {
                 FROM invoices WHERE apartment_id = ?
                 """, p, p, p, p, p, apartmentId);
         Map<String, Object> pay = jdbc.queryForMap("""
-                SELECT COALESCE(SUM(unallocated_amount) FILTER (WHERE status = 'CONFIRMED'), 0) AS credit,
+                SELECT COALESCE(SUM(unallocated_amount) FILTER (WHERE status IN ('CONFIRMED', 'PARTIALLY_REFUNDED')), 0) AS credit,
                        COUNT(*) FILTER (WHERE status = 'PENDING_CONFIRMATION') AS pending,
                        COALESCE(SUM(amount) FILTER (WHERE status = 'PENDING_CONFIRMATION'), 0) AS pending_amount
                 FROM payments WHERE apartment_id = ?
                 """, apartmentId);
         BigDecimal receipts = jdbc.queryForObject("""
                 SELECT COALESCE(SUM(amount), 0) FROM cashbook_entries
-                WHERE apartment_id = ? AND event_kind IN ('RECEIPT', 'RECEIPT_REVERSAL') AND effective_date BETWEEN ? AND ?
+                WHERE apartment_id = ? AND event_kind IN ('RECEIPT', 'RECEIPT_REVERSAL', 'REFUND', 'CHARGEBACK') AND effective_date BETWEEN ? AND ?
                 """, BigDecimal.class, apartmentId, p, end);
         List<AccountBalance> accounts = jdbc.query("""
                 SELECT a.id, a.name, a.type, COALESCE(SUM(e.amount), 0) AS balance
@@ -84,10 +93,21 @@ public class DashboardController {
         Integer flats = jdbc.queryForObject("SELECT COUNT(*) FROM flats WHERE apartment_id = ? AND active", Integer.class, apartmentId);
         BigDecimal cash = sum(accounts, "CASH");
         BigDecimal bank = sum(accounts, "BANK");
+        BigDecimal clearing = sum(accounts, "CLEARING");
+        Map<String, Object> w = jdbc.queryForMap("""
+                SELECT (SELECT COUNT(*) FROM bank_statement_lines WHERE apartment_id = ? AND matching_status IN ('UNMATCHED', 'SUGGESTED', 'AMBIGUOUS')) AS lines,
+                       (SELECT COUNT(*) FROM settlements WHERE apartment_id = ? AND status = 'DISCREPANCY') AS settlements,
+                       (SELECT COUNT(*) FROM webhook_events WHERE apartment_id = ? AND status IN ('NEEDS_REVIEW', 'DEAD')) AS events,
+                       (SELECT COUNT(*) FROM payment_orders WHERE apartment_id = ? AND status = 'CREATED' AND expires_at < now()) AS orders,
+                       (SELECT COUNT(*) FROM payment_reversals WHERE apartment_id = ? AND status = 'PENDING') AS refunds
+                """, apartmentId, apartmentId, apartmentId, apartmentId, apartmentId);
+        ReconciliationWarnings warnings = new ReconciliationWarnings(((Number) w.get("lines")).longValue(),
+                ((Number) w.get("settlements")).longValue(), ((Number) w.get("events")).longValue(),
+                ((Number) w.get("orders")).longValue(), ((Number) w.get("refunds")).longValue());
         return new Dashboard(p, flats == null ? 0 : flats, ((Number) inv.get("n")).intValue(), dec(inv.get("billed")),
                 dec(inv.get("collected")), dec(inv.get("current_out")), dec(inv.get("arrears")), dec(inv.get("total_out")),
                 dec(pay.get("credit")), dec(receipts), ((Number) pay.get("pending")).longValue(), dec(pay.get("pending_amount")),
-                cash, bank, accounts);
+                cash, bank, clearing, accounts, warnings);
     }
 
     private static BigDecimal sum(List<AccountBalance> accounts, String type) {

@@ -24,3 +24,8 @@ springdoc:
     enabled: true
   swagger-ui:
     enabled: true
+
+# M3: mock payment gateway only (no real provider until the owner approves one). Dev-only secret.
+app.payments.mock:
+  enabled: ${MOCK_PAYMENTS_ENABLED:true}
+  webhook-secret: ${MOCK_WEBHOOK_SECRET:dev-only-mock-webhook-secret-0123456789}

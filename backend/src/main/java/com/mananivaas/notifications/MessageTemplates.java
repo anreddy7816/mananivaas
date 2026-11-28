@@ -30,6 +30,13 @@ final class MessageTemplates {
                     : new Rendered("Reset your MyApartment password",
                             "Open this link to choose a new password (expires in " + p.get("expiresMinutes") + " minutes):\n"
                                     + p.get("link") + "\n\nIf you did not request this, ignore this email.");
+            case RECEIPT_ISSUED -> te
+                    ? new Rendered(p.get("apartmentName") + " — రసీదు " + p.get("receiptNo"),
+                            "ఫ్లాట్ " + p.get("flat") + " కోసం " + p.get("amount") + " చెల్లింపు అందింది. రసీదు సంఖ్య: "
+                                    + p.get("receiptNo") + ".\nరసీదును యాప్‌లో చూడండి లేదా డౌన్‌లోడ్ చేయండి:\n" + p.get("link"))
+                    : new Rendered(p.get("apartmentName") + " — receipt " + p.get("receiptNo"),
+                            "We have received " + p.get("amount") + " for flat " + p.get("flat") + ". Receipt number: "
+                                    + p.get("receiptNo") + ".\nView or download the receipt in the app:\n" + p.get("link"));
         };
     }
 }

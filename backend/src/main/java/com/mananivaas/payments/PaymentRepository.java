@@ -28,10 +28,20 @@ public interface PaymentRepository extends TenantRepository<Payment> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             select p from Payment p where p.apartmentId = :apartmentId and p.flatId = :flatId
-              and p.status = com.mananivaas.payments.Payment.Status.CONFIRMED and p.unallocatedAmount > 0
+              and p.status in (com.mananivaas.payments.Payment.Status.CONFIRMED, com.mananivaas.payments.Payment.Status.PARTIALLY_REFUNDED)
+              and p.unallocatedAmount > 0
             order by p.paidOn, p.number
             """)
     List<Payment> lockCredit(@Param("apartmentId") UUID apartmentId, @Param("flatId") UUID flatId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Payment p where p.apartmentId = :apartmentId and p.provider = :provider and p.externalPaymentId = :ext")
+    Optional<Payment> lockByExternal(@Param("apartmentId") UUID apartmentId, @Param("provider") String provider,
+                                     @Param("ext") String externalPaymentId);
+
+    Optional<Payment> findByApartmentIdAndProviderAndExternalPaymentId(UUID apartmentId, String provider, String externalPaymentId);
+
+    List<Payment> findByApartmentIdAndOrderIdOrderByCreatedAt(UUID apartmentId, UUID orderId);
 
     @Query("""
             select p from Payment p where p.apartmentId = :apartmentId

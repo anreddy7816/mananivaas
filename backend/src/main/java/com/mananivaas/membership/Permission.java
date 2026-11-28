@@ -36,7 +36,16 @@ public enum Permission {
     PAYMENT_REVERSE(APARTMENT_ADMIN),
     ACCOUNTS_READ(APARTMENT_ADMIN, TREASURER),
     ACCOUNTS_WRITE(APARTMENT_ADMIN),
-    ACCOUNT_TRANSFER(APARTMENT_ADMIN, TREASURER);
+    ACCOUNT_TRANSFER(APARTMENT_ADMIN, TREASURER),
+    // ---- M3: online payments, receipts, refunds, settlements, reconciliation ----
+    /** Start an online payment. Residents only for their own flats (row-level filter in the service). */
+    PAYMENT_ORDER_CREATE(APARTMENT_ADMIN, TREASURER, RESIDENT),
+    /** Refunds send society money back through the provider: administrator only. */
+    PAYMENT_REFUND(APARTMENT_ADMIN),
+    /** Link the society to a provider merchant account (society configuration). */
+    GATEWAY_CONFIGURE(APARTMENT_ADMIN),
+    /** Settlements, bank statement import, matching and provider event review. */
+    RECONCILE(APARTMENT_ADMIN, TREASURER);
 
     private final Set<Role> roles;
 

@@ -6,6 +6,8 @@ import com.mananivaas.billing.InvoiceService;
 import com.mananivaas.billing.BillingPeriods;
 import com.mananivaas.cashbook.CashbookService;
 import com.mananivaas.cashbook.FinancialAccount;
+import com.mananivaas.payments.GatewayAccountService;
+import com.mananivaas.payments.provider.PaymentProviders;
 import com.mananivaas.payments.Payment;
 import com.mananivaas.payments.PaymentService;
 import java.math.BigDecimal;
@@ -36,10 +38,14 @@ public class DemoBillingSeeder {
     private final BillingRuleService rules;
     private final InvoiceService invoices;
     private final PaymentService payments;
+    private final GatewayAccountService gateways;
+    private final PaymentProviders providers;
     private final Clock clock;
 
     public DemoBillingSeeder(CashbookService cashbook, BillingRuleService rules, InvoiceService invoices,
-                             PaymentService payments, Clock clock) {
+                             PaymentService payments, GatewayAccountService gateways, PaymentProviders providers, Clock clock) {
+        this.gateways = gateways;
+        this.providers = providers;
         this.cashbook = cashbook;
         this.rules = rules;
         this.invoices = invoices;
@@ -59,6 +65,12 @@ public class DemoBillingSeeder {
                     FinancialAccount.Type.BANK, "4321", opening, new BigDecimal("65000.00"))).id();
             UUID cash = cashbook.create(apartmentId, new CashbookService.CreateAccountRequest("Office cash box (demo)",
                     FinancialAccount.Type.CASH, null, opening, new BigDecimal("2000.00"))).id();
+            if (providers.mock().isPresent()) {
+                // M3: online payments through the MOCK gateway only (dev). Captures land in clearing, settle to the bank.
+                UUID clearing = cashbook.create(apartmentId, new CashbookService.CreateAccountRequest("Gateway clearing (mock)",
+                        FinancialAccount.Type.CLEARING, null, opening, BigDecimal.ZERO.setScale(2))).id();
+                gateways.create(apartmentId, new GatewayAccountService.CreateRequest("MOCK", clearing, bank));
+            }
             rules.create(apartmentId, new BillingRuleService.RuleRequest(BillingRule.Calculation.FIXED, new BigDecimal("2500.00"),
                     null, 10, opening));
             invoices.generate(apartmentId, new InvoiceService.PeriodRequest(previous), "demo-run-" + previous);

@@ -15,6 +15,9 @@ import com.mananivaas.common.web.Paging;
 import com.mananivaas.membership.Permission;
 import com.mananivaas.membership.TenantAccess;
 import com.mananivaas.membership.TenantPrincipal;
+import com.mananivaas.receipts.Receipt;
+import com.mananivaas.receipts.ReceiptRepository;
+import com.mananivaas.receipts.ReceiptService;
 import com.mananivaas.tenancy.ApartmentRepository;
 import com.mananivaas.tenancy.FlatLabels;
 import com.mananivaas.tenancy.FlatRepository;
@@ -77,10 +80,14 @@ public class PaymentService {
     public record AllocationView(UUID invoiceId, String invoiceNumber, BigDecimal amount, PaymentAllocation.Status status) {
     }
 
+    public record ReceiptRef(UUID id, String receiptNo, Receipt.Status status) {
+    }
+
     public record PaymentView(UUID id, String number, UUID flatId, String flatLabel, BigDecimal amount, String currency,
                               Payment.Method method, Payment.Status status, String reference, LocalDate paidOn,
-                              UUID accountId, String evidenceNote, BigDecimal unallocatedAmount, Instant confirmedAt,
-                              String rejectionReason, List<AllocationView> allocations) {
+                              UUID accountId, String evidenceNote, BigDecimal unallocatedAmount, BigDecimal refundedAmount,
+                              Instant confirmedAt, String rejectionReason, UUID orderId, String provider,
+                              List<AllocationView> allocations, ReceiptRef receipt) {
     }
 
     public record CreditApplication(UUID flatId, BigDecimal applied, List<AllocationView> allocations) {
@@ -98,12 +105,19 @@ public class PaymentService {
     private final IdempotencyService idempotency;
     private final TenantAccess access;
     private final AuditService audit;
+    private final ReceiptService receiptService;
+    private final ReceiptRepository receipts;
+    private final PaymentReversalRepository reversals;
     private final Clock clock;
 
     public PaymentService(PaymentRepository payments, PaymentAllocationRepository allocations, InvoiceRepository invoices,
                           CashbookService cashbook, FlatRepository flats, FlatLabels flatLabels, FlatScope flatScope,
                           ApartmentRepository apartments, DocumentNumbers numbers, IdempotencyService idempotency,
-                          TenantAccess access, AuditService audit, Clock clock) {
+                          TenantAccess access, AuditService audit, ReceiptService receiptService, ReceiptRepository receipts,
+                          PaymentReversalRepository reversals, Clock clock) {
+        this.receiptService = receiptService;
+        this.receipts = receipts;
+        this.reversals = reversals;
         this.payments = payments;
         this.allocations = allocations;
         this.invoices = invoices;
@@ -225,6 +239,7 @@ public class PaymentService {
         p.confirm(actor.userId(), clock.instant());
         cashbook.recordReceipt(apartmentId, p.getAccountId(), p.getId(), p.getAmount(), p.getPaidOn(),
                 "Payment " + p.getNumber(), actor.userId());
+        receiptService.issue(apartmentId, p, actor.userId());
         audit.record(apartmentId, "PAYMENT_CONFIRMED", "PAYMENT", p.getId(), Map.of("number", p.getNumber(),
                 "amount", p.getAmount().toPlainString(), "recordedBy", p.getRecordedBy().toString()));
         payments.saveAndFlush(p);
@@ -249,6 +264,9 @@ public class PaymentService {
     public PaymentView reverse(UUID apartmentId, UUID paymentId, ReasonRequest req) {
         TenantPrincipal actor = access.require(apartmentId, Permission.PAYMENT_REVERSE);
         Payment p = payments.lockOne(apartmentId, paymentId).orElseThrow(() -> ApiException.notFound("PAYMENT_NOT_FOUND"));
+        if (p.getMethod() == Payment.Method.ONLINE) {
+            throw ApiException.unprocessable("ONLINE_PAYMENT_USE_REFUND", "Online payments are returned through a provider refund");
+        }
         if (p.getStatus() != Payment.Status.CONFIRMED) {
             throw ApiException.unprocessable("INVALID_PAYMENT_STATE", "Only confirmed payments can be reversed");
         }
@@ -261,6 +279,11 @@ public class PaymentService {
         }
         cashbook.reverseReceipt(apartmentId, p.getId(), today(), "Reversal of " + p.getNumber(), actor.userId());
         p.markReversed(req.reason().trim());
+        PaymentReversal reversal = new PaymentReversal(apartmentId, p.getId(), PaymentReversal.Type.MANUAL_REVERSAL, p.getAmount(),
+                PaymentReversal.Status.PROCESSED, null, req.reason().trim(), actor.userId());
+        reversal.markProcessed(clock.instant());
+        reversals.save(reversal);
+        receiptService.syncStatus(apartmentId, p);
         audit.record(apartmentId, "PAYMENT_REVERSED", "PAYMENT", p.getId(), Map.of("number", p.getNumber(),
                 "amount", p.getAmount().toPlainString(), "reason", req.reason().trim()));
         payments.saveAndFlush(p);
@@ -321,7 +344,11 @@ public class PaymentService {
                 .stream().collect(Collectors.groupingBy(PaymentAllocation::getPaymentId));
         Map<UUID, String> labels = flatLabels.labels(apartmentId, result.getContent().stream().map(Payment::getFlatId).distinct().toList());
         Map<UUID, String> invoiceNumbers = invoiceNumbers(apartmentId, allocs.values().stream().flatMap(List::stream).toList());
-        return PageResponse.of(result, x -> toView(x, labels, allocs.getOrDefault(x.getId(), List.of()), invoiceNumbers));
+        Map<UUID, Receipt> receiptByPayment = receipts.findByApartmentIdAndPaymentIdIn(apartmentId,
+                result.getContent().stream().map(Payment::getId).toList()).stream()
+                .collect(Collectors.toMap(Receipt::getPaymentId, Function.identity()));
+        return PageResponse.of(result, x -> toView(x, labels, allocs.getOrDefault(x.getId(), List.of()), invoiceNumbers,
+                receiptByPayment.get(x.getId())));
     }
 
     @Transactional(readOnly = true)
@@ -366,17 +393,21 @@ public class PaymentService {
         return out;
     }
 
-    private PaymentView toView(UUID apartmentId, Payment p) {
+    public PaymentView toView(UUID apartmentId, Payment p) {
         List<PaymentAllocation> allocs = allocations.findByApartmentIdAndPaymentId(apartmentId, p.getId());
-        return toView(p, flatLabels.labels(apartmentId, List.of(p.getFlatId())), allocs, invoiceNumbers(apartmentId, allocs));
+        return toView(p, flatLabels.labels(apartmentId, List.of(p.getFlatId())), allocs, invoiceNumbers(apartmentId, allocs),
+                receipts.findByApartmentIdAndPaymentId(apartmentId, p.getId()).orElse(null));
     }
 
-    private static PaymentView toView(Payment p, Map<UUID, String> labels, List<PaymentAllocation> allocs, Map<UUID, String> numbers) {
+    private static PaymentView toView(Payment p, Map<UUID, String> labels, List<PaymentAllocation> allocs, Map<UUID, String> numbers,
+                                      Receipt receipt) {
         return new PaymentView(p.getId(), p.getNumber(), p.getFlatId(), labels.get(p.getFlatId()), p.getAmount(), p.getCurrency(),
                 p.getMethod(), p.getStatus(), p.getReference(), p.getPaidOn(), p.getAccountId(), p.getEvidenceNote(),
-                p.getUnallocatedAmount(), p.getConfirmedAt(), p.getRejectionReason(),
+                p.getUnallocatedAmount(), p.getRefundedAmount(), p.getConfirmedAt(), p.getRejectionReason(), p.getOrderId(),
+                p.getProvider(),
                 allocs.stream().map(a -> new AllocationView(a.getInvoiceId(), numbers.get(a.getInvoiceId()), a.getAmount(), a.getStatus()))
-                        .toList());
+                        .toList(),
+                receipt == null ? null : new ReceiptRef(receipt.getId(), receipt.getReceiptNo(), receipt.getStatus()));
     }
 
     private static String trimToNull(String s) {

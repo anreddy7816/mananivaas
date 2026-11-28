@@ -180,6 +180,36 @@ public class CashbookService {
         }
     }
 
+    /** Money leaving an account for a processed refund / chargeback ({@code amount} positive; stored negative). */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public CashbookEntry recordRefund(UUID apartmentId, UUID accountId, UUID reversalId, CashbookEntry.Kind kind, BigDecimal amount,
+                                      LocalDate date, String description, UUID actorId) {
+        if (kind != CashbookEntry.Kind.REFUND && kind != CashbookEntry.Kind.CHARGEBACK) {
+            throw new IllegalArgumentException("Not a refund kind: " + kind);
+        }
+        return entries.save(new CashbookEntry(apartmentId, accountId, CashbookEntry.SourceType.REVERSAL, reversalId, kind,
+                amount.negate(), date, null, description, actorId));
+    }
+
+    /**
+     * A provider payout: the fee is an actual expense on the clearing account, and the net moves from
+     * clearing to bank as an internal movement (not income). Captures were already counted as receipts.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void recordSettlement(UUID apartmentId, UUID settlementId, UUID clearingAccountId, UUID bankAccountId, BigDecimal fees,
+                                 BigDecimal net, LocalDate date, String description) {
+        if (fees.signum() > 0) {
+            entries.save(new CashbookEntry(apartmentId, clearingAccountId, CashbookEntry.SourceType.SETTLEMENT, settlementId,
+                    CashbookEntry.Kind.GATEWAY_FEE, fees.negate(), date, null, "Gateway fee " + description, null));
+        }
+        if (net.signum() != 0) {
+            entries.save(new CashbookEntry(apartmentId, clearingAccountId, CashbookEntry.SourceType.SETTLEMENT, settlementId,
+                    CashbookEntry.Kind.SETTLEMENT_OUT, net.negate(), date, null, "Settlement " + description, null));
+            entries.save(new CashbookEntry(apartmentId, bankAccountId, CashbookEntry.SourceType.SETTLEMENT, settlementId,
+                    CashbookEntry.Kind.SETTLEMENT_IN, net, date, null, "Settlement " + description, null));
+        }
+    }
+
     public Map<UUID, BigDecimal> balances(UUID apartmentId) {
         Map<UUID, BigDecimal> out = new HashMap<>();
         jdbc.query("SELECT account_id, SUM(amount) AS bal FROM cashbook_entries WHERE apartment_id = ? GROUP BY account_id",

@@ -21,3 +21,9 @@ logging:
   level:
     root: WARN
     com.mananivaas: INFO
+
+app.payments.mock:
+  enabled: true
+  webhook-secret: test-only-mock-webhook-secret-0123456789abcdef
+app.jobs:
+  enabled: false
