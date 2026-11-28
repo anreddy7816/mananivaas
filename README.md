@@ -3,10 +3,12 @@
 Financial-first apartment management SaaS for small Indian housing societies (English + Telugu).
 Working name, not trademark-cleared. Specification: `Apartment_SaaS_Claude_Code_Spec.md`.
 
-**Status:** milestones M0 (foundation), M1 (identity, tenant isolation, roles, onboarding/import) and
-M2 (billing rules, invoices, dues, manual payments, allocations, bank/cash accounts, append-only cashbook,
-dashboard) are implemented and tested. Online payments/receipts (M3) and expenses/statements (M4) are **not built yet**.
-See `IMPLEMENTATION_STATUS.md`. No real payment provider is integrated; none will be without owner approval.
+**Status:** milestones M0 (foundation), M1 (identity, tenant isolation, roles, onboarding/import),
+M2 (billing rules, invoices, dues, manual payments, allocations, bank/cash accounts, append-only cashbook, dashboard) and
+M3 (online payments through a **mock** gateway, verified webhooks, receipts with Telugu PDFs, refunds, settlements,
+bank statement reconciliation) are implemented and tested. Expenses/statements (M4) are **not built yet**.
+See `IMPLEMENTATION_STATUS.md`. No real payment provider is integrated; none will be without owner approval —
+the mock gateway is enabled only in the `dev`/`test` profiles and moves no real money.
 
 ## Layout
 
@@ -35,7 +37,10 @@ docker compose up --build
 * Fictional demo logins (dev only, password `Demo@12345` unless `DEMO_PASSWORD` is set):
   `admin@greenview.test` (admin, 50 flats), `treasurer@greenview.test`, `resident01@greenview.test` … `resident50@greenview.test`,
   `admin@lakeside.test` (second society, for isolation checks), `platform@myapartment.test` (platform super admin).
-  Green View also gets fictional M2 data: two months of ₹2,500 invoices, confirmed and pending payments, bank/cash accounts.
+  Green View also gets fictional M2 data: two months of ₹2,500 invoices, confirmed and pending payments, bank/cash accounts,
+  plus (M3) a clearing account linked to the mock gateway: sign in as e.g. `resident50@greenview.test` → **Pay now** →
+  mock checkout → the order page shows the server-confirmed result and the receipt PDF. Treasurers can simulate a settlement
+  and import a bank CSV under **Reconciliation**.
   The seed runs only on an empty database, so recreate an older dev DB to see it.
 
 > Compose has not been executed on the authoring machine (Docker was unavailable there). The backend

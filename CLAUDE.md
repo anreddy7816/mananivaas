@@ -31,7 +31,12 @@ npm run e2e                                       # needs backend on :8080 with 
 * Admin-supplied identifiers are never attached to an existing user (account-takeover guard in `UserDirectory`).
 * Imports: preview never writes domain rows; commit re-validates and is all-or-nothing.
 * Schema changes only via new Flyway migrations (`V{n}__*.sql`); never edit an applied migration.
-* No real payment provider, production credentials, deployment or real money without owner approval. Mock adapters only.
+* No real payment provider, production credentials, deployment or real money without owner approval. Mock adapters only
+  (`MockPaymentProvider`, `app.payments.mock.enabled` in dev/test). Only a verified provider event (webhook or server fetch)
+  marks money received; never a browser redirect. Call providers outside DB transactions.
+* Webhooks: verify signature first (never store unverified), resolve tenant only via `gateway_accounts`, store once per
+  provider event id, process idempotently; mismatches go to NEEDS_REVIEW with no money effect.
+* Receipts are issued in the same transaction as confirmation/capture; PDFs use the embedded Noto fonts via `ShapedTextWriter`.
 * No resident PII in seed data; demo seed runs only in profile `dev`.
 * UI strings only in `frontend/src/i18n/*.json`; en-IN and te-IN must have identical keys (test enforces).
   Access token stays in memory; refresh token is an HttpOnly cookie.
