@@ -74,6 +74,9 @@ export function Layout() {
                       <NavLink to={`${base}/admin/accounts`}>{t('nav.accounts')}</NavLink>
                     </li>
                     <li>
+                      <NavLink to={`${base}/admin/expenses`}>{t('nav.expenses')}</NavLink>
+                    </li>
+                    <li>
                       <NavLink to={`${base}/admin/reconciliation`}>{t('nav.reconciliation')}</NavLink>
                     </li>
                     <li>
@@ -89,8 +92,17 @@ export function Layout() {
                     <li>
                       <NavLink to={`${base}/resident/payments`}>{t('nav.myPayments')}</NavLink>
                     </li>
+                    <li>
+                      <NavLink to={`${base}/resident/expenses`}>{t('nav.societyExpenses')}</NavLink>
+                    </li>
                   </>
                 )}
+                <li>
+                  <NavLink to={`${base}/water`}>{t('nav.water')}</NavLink>
+                </li>
+                <li>
+                  <NavLink to={`${base}/statements`}>{t('nav.statements')}</NavLink>
+                </li>
                 {isStaff(membership) && (
                   <>
                     <li>

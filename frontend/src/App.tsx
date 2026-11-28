@@ -27,6 +27,10 @@ const ResidentPayPage = lazy(() => import('./features/payments/ResidentPayPage')
 const MockCheckoutPage = lazy(() => import('./features/payments/MockCheckoutPage').then((m) => ({ default: m.MockCheckoutPage })));
 const OrderStatusPage = lazy(() => import('./features/payments/OrderStatusPage').then((m) => ({ default: m.OrderStatusPage })));
 const ReconciliationPage = lazy(() => import('./features/reconciliation/ReconciliationPage').then((m) => ({ default: m.ReconciliationPage })));
+const ExpensesPage = lazy(() => import('./features/expenses/ExpensesPage').then((m) => ({ default: m.ExpensesPage })));
+const WaterPage = lazy(() => import('./features/expenses/WaterPage').then((m) => ({ default: m.WaterPage })));
+const StatementsPage = lazy(() => import('./features/statements/StatementsPage').then((m) => ({ default: m.StatementsPage })));
+const ResidentExpensesPage = lazy(() => import('./features/statements/ResidentExpensesPage').then((m) => ({ default: m.ResidentExpensesPage })));
 
 function Lazy({ children }: { children: ReactNode }) {
   return <Suspense fallback={<Loading />}>{children}</Suspense>;
@@ -94,6 +98,10 @@ export function AppRoutes() {
           <Route path="admin/invoices/:invoiceId" element={<Lazy><InvoiceDetailPage /></Lazy>} />
           <Route path="admin/accounts" element={<Lazy><AccountsPage /></Lazy>} />
           <Route path="admin/reconciliation" element={<Lazy><ReconciliationPage /></Lazy>} />
+          <Route path="admin/expenses" element={<Lazy><ExpensesPage /></Lazy>} />
+          <Route path="water" element={<Lazy><WaterPage /></Lazy>} />
+          <Route path="statements" element={<Lazy><StatementsPage /></Lazy>} />
+          <Route path="resident/expenses" element={<Lazy><ResidentExpensesPage /></Lazy>} />
           <Route path="admin/billing" element={<Lazy><BillingSettingsPage /></Lazy>} />
           <Route path="admin/flats" element={<FlatsPage />} />
           <Route path="admin/members" element={<MembersPage />} />

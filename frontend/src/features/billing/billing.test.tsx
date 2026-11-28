@@ -27,6 +27,7 @@ const dashboard = {
   receiptsInPeriod: '115000.00', pendingConfirmations: 2, pendingAmount: '7500.00', cashBalance: '14500.00',
   bankBalance: '285000.00', clearingBalance: '0.00',
   reconciliation: { unmatchedBankLines: 2, settlementDiscrepancies: 0, paymentEventsNeedingReview: 1, staleOnlineOrders: 0, pendingRefunds: 0 },
+  expensesPaidInPeriod: '87500.00', unpaidCommitments: '6500.00', expensesAwaitingApproval: 1,
   accounts: [{ id: 'acc-bank', name: 'SB account', type: 'BANK', balance: '285000.00' }],
 };
 
@@ -103,6 +104,8 @@ describe('billing screens', () => {
     expect(within(billed).getByText('₹1,25,000.00')).toBeInTheDocument();
     expect(screen.getByText(/2 payments are waiting for confirmation/)).toBeInTheDocument();
     expect(screen.getByText('3 item(s) need reconciliation attention')).toBeInTheDocument();
+    expect(screen.getByText('1 expense(s) awaiting approval')).toBeInTheDocument();
+    expect(screen.getAllByText('₹87,500.00').length).toBeGreaterThan(0);
     expect(screen.getAllByText('₹2,85,000.00').length).toBeGreaterThan(0);
   });
 

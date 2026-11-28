@@ -50,6 +50,12 @@ export function DashboardPage() {
               <Link to={`/s/${apartmentId}/admin/payments?status=PENDING_CONFIRMATION`}>{t('dashboard.reviewPending')}</Link>
             </div>
           )}
+          {d.expensesAwaitingApproval > 0 && (
+            <div className="alert alert-warn" role="status">
+              <p>{t('dashboard.expenseApprovals', { count: d.expensesAwaitingApproval })}</p>
+              <Link to={`/s/${apartmentId}/admin/expenses`}>{t('dashboard.reviewExpenses')}</Link>
+            </div>
+          )}
           {reconCount(d) > 0 && (
             <div className="alert alert-warn" role="status">
               <p>{t('dashboard.reconAlert', { count: reconCount(d) })}</p>
@@ -73,6 +79,8 @@ export function DashboardPage() {
             <Kpi label={t('dashboard.bank')} value={d.bankBalance} />
             <Kpi label={t('dashboard.cash')} value={d.cashBalance} />
             {!isZero(d.clearingBalance) && <Kpi label={t('dashboard.clearing')} value={d.clearingBalance} />}
+            <Kpi label={t('dashboard.expensesPaid')} value={d.expensesPaidInPeriod} />
+            <Kpi label={t('dashboard.unpaidCommitments')} value={d.unpaidCommitments} />
           </dl>
 
           <h2>{t('accounts.title')}</h2>
@@ -108,7 +116,6 @@ export function DashboardPage() {
             <Link className="btn btn-secondary" to={`/s/${apartmentId}/admin/dues`}>{t('dues.generateTitle')}</Link>
             <Link className="btn btn-secondary" to={`/s/${apartmentId}/admin/accounts`}>{t('accounts.transfer')}</Link>
           </nav>
-          <p className="hint">{t('dashboard.expensesLater')}</p>
         </>
       )}
     </section>

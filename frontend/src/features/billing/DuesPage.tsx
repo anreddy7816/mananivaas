@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { api } from '../../api/client';
+import { api, download } from '../../api/client';
 import type { CreditApplication, DueStatus, DuesResponse, GenerateResult, InvoicePreview } from '../../api/types';
 import { Empty, ErrorMessage, Field, Loading, Pager, SelectField } from '../../components/common';
 import { formatDate } from '../../lib/format';
@@ -40,7 +40,10 @@ export function DuesPage() {
 
   return (
     <section>
-      <h1>{t('dues.title')}</h1>
+      <div className="page-head">
+        <h1>{t('dues.title')}</h1>
+        <DuesExport />
+      </div>
       {dues.data && (
         <dl className="kpis kpis-compact">
           <div className="kpi">
@@ -202,5 +205,28 @@ function GeneratePanel({ currentPeriod, locale }: { currentPeriod: string; local
         </div>
       )}
     </form>
+  );
+}
+
+/** Society-wide dues export (staff): CSV is formula-safe; PDF embeds Telugu-capable fonts. */
+function DuesExport() {
+  const { t, i18n } = useTranslation();
+  const base = useApiBase();
+  const [error, setError] = useState<unknown>(null);
+  const run = async (format: 'csv' | 'pdf') => {
+    setError(null);
+    try {
+      const lang = i18n.language === 'te-IN' ? 'te-IN' : 'en-IN';
+      await download(`${base}/exports/dues?format=${format}&locale=${lang}`, `dues.${format}`);
+    } catch (e) {
+      setError(e);
+    }
+  };
+  return (
+    <div className="actions">
+      <button type="button" className="btn btn-secondary btn-small" onClick={() => void run('csv')}>{t('dues.exportCsv')}</button>
+      <button type="button" className="btn btn-secondary btn-small" onClick={() => void run('pdf')}>{t('dues.exportPdf')}</button>
+      <ErrorMessage error={error} />
+    </div>
   );
 }

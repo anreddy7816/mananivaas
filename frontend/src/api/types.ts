@@ -67,6 +67,8 @@ export interface Settings {
   timezone: string;
   defaultLocale: Locale;
   status: string;
+  paymentMakerChecker: boolean;
+  expenseMakerChecker: boolean;
   version: number;
 }
 
@@ -309,6 +311,9 @@ export interface Dashboard {
   clearingBalance: string;
   accounts: { id: string; name: string; type: AccountType; balance: string }[];
   reconciliation: ReconciliationWarnings;
+  expensesPaidInPeriod: string;
+  unpaidCommitments: string;
+  expensesAwaitingApproval: number;
 }
 
 // ---- M3: online payments, receipts, refunds, settlements, reconciliation ----
@@ -486,4 +491,115 @@ export interface UnmatchedResponse {
   accountId: string;
   lines: BankLine[];
   unmatchedEntries: { id: string; effectiveDate: string; amount: string; eventKind: CashbookKind; description: string | null }[];
+}
+
+// ---- M4: expenses, water, statements ----
+
+export type ExpenseStatus = 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'PARTIALLY_PAID' | 'PAID' | 'REJECTED' | 'VOIDED';
+export type ExpenseMethod = 'CASH' | 'UPI' | 'BANK_TRANSFER' | 'CHEQUE';
+
+export interface Vendor { id: string; name: string; contact: string | null; active: boolean; version: number }
+
+export interface ExpenseCategory { id: string; code: string; labelEn: string; labelTe: string; water: boolean; active: boolean; version: number }
+
+export interface AttachmentInfo {
+  id: string;
+  fileName: string;
+  mime: string;
+  sizeBytes: number;
+  checksum: string;
+  visibility: 'PRIVATE' | 'RESIDENTS';
+  scanStatus: 'NOT_SCANNED' | 'CLEAN' | 'INFECTED';
+  createdAt: string;
+}
+
+export interface Expense {
+  id: string;
+  number: string;
+  categoryId: string;
+  categoryCode: string;
+  categoryLabelEn: string;
+  categoryLabelTe: string;
+  water: boolean;
+  vendorId: string | null;
+  vendorName: string | null;
+  payeeName: string | null;
+  incurredDate: string;
+  amount: string;
+  paidTotal: string;
+  outstanding: string;
+  description: string;
+  notes: string | null;
+  status: ExpenseStatus;
+  createdBy: string;
+  submittedBy: string | null;
+  submittedAt: string | null;
+  approvedBy: string | null;
+  approvedAt: string | null;
+  decisionReason: string | null;
+  tanker: { litres: number; deliveryDate: string; vehicleRef: string | null; pricePerLitre: string } | null;
+  payments: { id: string; accountId: string; amount: string; paidOn: string; method: ExpenseMethod; reference: string | null;
+    status: 'PAID' | 'REVERSED'; reversalReason: string | null }[];
+  attachments: AttachmentInfo[];
+  version: number;
+}
+
+export interface WaterSummary {
+  from: string;
+  to: string;
+  tankers: number;
+  litres: number;
+  totalCost: string;
+  pricePerLitre: string | null;
+  suppliers: { vendorId: string; vendorName: string; tankers: number; litres: number; totalCost: string; pricePerLitre: string | null }[];
+}
+
+export interface WaterDelivery {
+  expenseId: string;
+  expenseNumber: string;
+  deliveryDate: string;
+  vendorName: string;
+  litres: number;
+  amount: string;
+  pricePerLitre: string;
+  vehicleRef: string | null;
+  status: ExpenseStatus;
+}
+
+export type StatementStatus = 'LOCKED' | 'PUBLISHED' | 'REOPENED';
+
+export interface StatementSummary {
+  id: string;
+  period: string;
+  version: number;
+  status: StatementStatus;
+  closingTotal: string;
+  lockedAt: string;
+  publishedAt: string | null;
+  reopenedAt: string | null;
+  reopenReason: string | null;
+}
+
+export interface StatementSnapshot {
+  reportVersion: string;
+  period: string;
+  periodEnd: string;
+  generatedAt: string;
+  currency: 'INR';
+  societyName: string;
+  accounts: { id: string; name: string; type: AccountType; opening: string; inflows: string; outflows: string; closing: string }[];
+  totals: { opening: string; collections: string; expensesPaid: string; gatewayFees: string; internalNet: string; closing: string };
+  categories: { code: string; labelEn: string; labelTe: string; amount: string }[];
+  expenses: { id: string; number: string; incurredDate: string; categoryCode: string; labelEn: string; labelTe: string; payee: string;
+    description: string; amount: string; paidInPeriod: string; litres: number | null }[];
+  water: WaterSummary;
+  disclosures: { asAt: string; pendingDues: string; approvedUnpaidExpenses: string };
+  reconciliation: { unmatchedBankLines: number; settlementDiscrepancies: number; paymentEventsNeedingReview: number;
+    pendingPaymentConfirmations: number; expensesAwaitingApproval: number };
+  warnings: string[];
+}
+
+export interface StatementView {
+  statement: StatementSummary;
+  snapshot: StatementSnapshot;
 }

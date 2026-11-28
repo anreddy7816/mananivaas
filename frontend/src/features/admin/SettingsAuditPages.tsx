@@ -28,7 +28,8 @@ export function SettingsPage() {
     mutationFn: (s: Settings) =>
       api<Settings>(url, {
         method: 'PATCH',
-        body: JSON.stringify({ name: s.name, address: s.address, defaultLocale: s.defaultLocale, version: s.version }),
+        body: JSON.stringify({ name: s.name, address: s.address, defaultLocale: s.defaultLocale,
+          paymentMakerChecker: s.paymentMakerChecker, expenseMakerChecker: s.expenseMakerChecker, version: s.version }),
       }),
     onSuccess: (s) => {
       qc.setQueryData(['settings', apartmentId], s);
@@ -59,6 +60,16 @@ export function SettingsPage() {
             <option value="en-IN">{t('lang.en-IN')}</option>
             <option value="te-IN">{t('lang.te-IN')}</option>
           </SelectField>
+          <label className="checkbox">
+            <input type="checkbox" checked={form.paymentMakerChecker} disabled={!editable}
+                   onChange={(e) => setForm({ ...form, paymentMakerChecker: e.target.checked })} />
+            <span>{t('settings.paymentMakerChecker')}</span>
+          </label>
+          <label className="checkbox">
+            <input type="checkbox" checked={form.expenseMakerChecker} disabled={!editable}
+                   onChange={(e) => setForm({ ...form, expenseMakerChecker: e.target.checked })} />
+            <span>{t('settings.expenseMakerChecker')}</span>
+          </label>
           {editable && <button className="btn btn-primary" disabled={save.isPending}>{t('app.save')}</button>}
         </form>
       )}
