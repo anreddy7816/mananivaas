@@ -1,13 +1,14 @@
 package com.mananivaas.tenancy;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
 import com.mananivaas.common.persistence.TenantEntity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 
 /**
  * Arrears migrated from the society's previous books. Immutable; kept separate from monthly billing

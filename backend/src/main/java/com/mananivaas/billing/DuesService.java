@@ -1,12 +1,5 @@
 package com.mananivaas.billing;
 
-import com.mananivaas.common.ClockConfig;
-import com.mananivaas.common.web.PageResponse;
-import com.mananivaas.common.web.Paging;
-import com.mananivaas.membership.Permission;
-import com.mananivaas.membership.TenantAccess;
-import com.mananivaas.membership.TenantPrincipal;
-import com.mananivaas.tenancy.FlatScope;
 import java.math.BigDecimal;
 import java.sql.Array;
 import java.time.Clock;
@@ -16,9 +9,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.mananivaas.common.ClockConfig;
+import com.mananivaas.common.web.PageResponse;
+import com.mananivaas.common.web.Paging;
+import com.mananivaas.membership.Permission;
+import com.mananivaas.membership.TenantAccess;
+import com.mananivaas.membership.TenantPrincipal;
+import com.mananivaas.tenancy.FlatScope;
 
 /**
  * Per-flat dues: current-period amount, arrears (older periods and migrated arrears), oldest unpaid

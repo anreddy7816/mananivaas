@@ -3,19 +3,21 @@ package com.mananivaas.payments;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.mananivaas.support.AbstractIntegrationTest;
-import com.mananivaas.support.BillingApi;
-import com.mananivaas.support.Fixtures;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MvcResult;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.mananivaas.support.AbstractIntegrationTest;
+import com.mananivaas.support.BillingApi;
+import com.mananivaas.support.Fixtures;
 
 /**
  * M2 payment lifecycle, adjustments, arrears and cashbook rules (spec §2, §5), exercised through the API.

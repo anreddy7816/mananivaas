@@ -1,12 +1,13 @@
 package com.mananivaas.tenancy;
 
+import java.util.UUID;
+
+import com.mananivaas.common.persistence.TenantEntity;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-import java.util.UUID;
-
-import com.mananivaas.common.persistence.TenantEntity;
 
 @Entity
 @Table(name = "blocks")

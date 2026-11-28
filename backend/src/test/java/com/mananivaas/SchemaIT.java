@@ -3,16 +3,10 @@ package com.mananivaas;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.mananivaas.common.persistence.TenantEntity;
-import com.mananivaas.common.persistence.TenantRepository;
-import com.mananivaas.support.AbstractIntegrationTest;
-import com.mananivaas.support.Fixtures;
-import com.mananivaas.tenancy.Apartment;
-import com.mananivaas.tenancy.Block;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +14,13 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.support.Repositories;
+
+import com.mananivaas.common.persistence.TenantEntity;
+import com.mananivaas.common.persistence.TenantRepository;
+import com.mananivaas.support.AbstractIntegrationTest;
+import com.mananivaas.support.Fixtures;
+import com.mananivaas.tenancy.Apartment;
+import com.mananivaas.tenancy.Block;
 
 /** Flyway clean install, database-level tenant constraints, and repository isolation rules. */
 class SchemaIT extends AbstractIntegrationTest {
@@ -39,7 +40,10 @@ class SchemaIT extends AbstractIntegrationTest {
                 "invitations", "import_batches", "audit_events", "outbox_events", "refresh_tokens",
                 // M3
                 "gateway_accounts", "payment_orders", "payment_reversals", "receipts", "webhook_events", "settlements",
-                "settlement_items", "bank_imports", "bank_statement_lines", "reconciliation_matches");
+                "settlement_items", "bank_imports", "bank_statement_lines", "reconciliation_matches",
+                // M4
+                "vendors", "expense_categories", "expenses", "expense_payments", "tanker_deliveries", "attachments",
+                "attachment_contents", "monthly_statements");
     }
 
     @Test

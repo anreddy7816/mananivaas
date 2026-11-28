@@ -1,15 +1,16 @@
 package com.mananivaas.membership;
 
+import java.time.LocalDate;
+import java.util.UUID;
+
+import com.mananivaas.common.persistence.TenantEntity;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-import java.time.LocalDate;
-import java.util.UUID;
-
-import com.mananivaas.common.persistence.TenantEntity;
 
 /** Occupancy of a flat by a membership, effective-dated. */
 @Entity

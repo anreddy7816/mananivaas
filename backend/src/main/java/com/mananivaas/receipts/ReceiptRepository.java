@@ -1,10 +1,11 @@
 package com.mananivaas.receipts;
 
-import com.mananivaas.common.persistence.TenantRepository;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
+import com.mananivaas.common.persistence.TenantRepository;
 
 public interface ReceiptRepository extends TenantRepository<Receipt> {
 

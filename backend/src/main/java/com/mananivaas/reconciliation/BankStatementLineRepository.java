@@ -1,14 +1,17 @@
 package com.mananivaas.reconciliation;
 
-import com.mananivaas.common.persistence.TenantRepository;
-import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
+import com.mananivaas.common.persistence.TenantRepository;
+
+import jakarta.persistence.LockModeType;
 
 public interface BankStatementLineRepository extends TenantRepository<BankStatementLine> {
 

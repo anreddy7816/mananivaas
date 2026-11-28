@@ -1,7 +1,5 @@
 package com.mananivaas.payments;
 
-import com.mananivaas.common.error.ApiException;
-import com.mananivaas.common.money.Money;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -12,6 +10,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+
+import com.mananivaas.common.error.ApiException;
+import com.mananivaas.common.money.Money;
 
 /**
  * Pure allocation logic. Default is oldest-first (due date, then period, then number); any remainder

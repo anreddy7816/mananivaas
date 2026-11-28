@@ -1,5 +1,14 @@
 package com.mananivaas.payments;
 
+import java.time.Instant;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.mananivaas.audit.AuditService;
 import com.mananivaas.cashbook.CashbookService;
 import com.mananivaas.cashbook.FinancialAccount;
@@ -9,15 +18,9 @@ import com.mananivaas.membership.TenantAccess;
 import com.mananivaas.membership.TenantPrincipal;
 import com.mananivaas.payments.provider.MockPaymentProvider;
 import com.mananivaas.payments.provider.PaymentProviders;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import java.time.Instant;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.UUID;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Links a society to a provider merchant account. Only the mock provider can be linked until a real

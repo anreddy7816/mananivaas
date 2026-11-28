@@ -1,12 +1,15 @@
 package com.mananivaas.reconciliation;
 
+import java.math.BigDecimal;
+import java.util.UUID;
+
+import org.hibernate.annotations.Immutable;
+
 import com.mananivaas.common.persistence.TenantEntity;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
-import java.math.BigDecimal;
-import java.util.UUID;
-import org.hibernate.annotations.Immutable;
 
 /** Confirmed link between a bank line and a cashbook entry. A cashbook entry is matched at most once. */
 @Entity

@@ -3,10 +3,6 @@ package com.mananivaas.reconciliation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.mananivaas.support.AbstractIntegrationTest;
-import com.mananivaas.support.BillingApi;
-import com.mananivaas.support.Fixtures;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -15,10 +11,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MvcResult;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.mananivaas.support.AbstractIntegrationTest;
+import com.mananivaas.support.BillingApi;
+import com.mananivaas.support.Fixtures;
 
 /** Bank statement CSV import with explicit mapping, duplicate detection and authorized matching (spec §2). */
 class BankReconciliationIT extends AbstractIntegrationTest {

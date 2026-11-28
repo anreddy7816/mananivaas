@@ -1,6 +1,7 @@
 package com.mananivaas.common.sequence;
 
 import java.util.UUID;
+
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -14,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class DocumentNumbers {
     public enum Kind {
-        INVOICE("INV"), PAYMENT("PAY"), TRANSFER("TRF"), RECEIPT("RCP"), ORDER("ORD");
+        INVOICE("INV"), PAYMENT("PAY"), TRANSFER("TRF"), RECEIPT("RCP"), ORDER("ORD"), EXPENSE("EXP");
 
         final String prefix;
 

@@ -1,8 +1,9 @@
 package com.mananivaas.billing;
 
-import com.mananivaas.common.error.ApiException;
 import java.time.LocalDate;
 import java.time.YearMonth;
+
+import com.mananivaas.common.error.ApiException;
 
 /** Billing periods are the first day of a local (Asia/Kolkata) month (spec §4). */
 public final class BillingPeriods {

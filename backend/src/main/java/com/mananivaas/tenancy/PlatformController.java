@@ -1,7 +1,7 @@
 package com.mananivaas.tenancy;
 
-import jakarta.validation.Valid;
 import java.util.UUID;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -17,6 +17,8 @@ import com.mananivaas.common.web.PageResponse;
 import com.mananivaas.tenancy.PlatformService.CreateApartmentRequest;
 import com.mananivaas.tenancy.PlatformService.PlatformApartmentResponse;
 import com.mananivaas.tenancy.PlatformService.StatusRequest;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/platform/apartments")

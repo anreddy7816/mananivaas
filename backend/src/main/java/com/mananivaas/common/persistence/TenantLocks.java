@@ -1,6 +1,7 @@
 package com.mananivaas.common.persistence;
 
 import java.util.UUID;
+
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;

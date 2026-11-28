@@ -3,6 +3,17 @@ package com.mananivaas.support;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDate;
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.support.TransactionTemplate;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mananivaas.identity.User;
 import com.mananivaas.identity.UserRepository;
@@ -17,16 +28,6 @@ import com.mananivaas.tenancy.Block;
 import com.mananivaas.tenancy.BlockRepository;
 import com.mananivaas.tenancy.Flat;
 import com.mananivaas.tenancy.FlatRepository;
-
-import java.time.LocalDate;
-import java.util.Map;
-import java.util.UUID;
-import org.springframework.http.MediaType;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Component;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.transaction.support.TransactionTemplate;
 
 /** Builds fictional test data directly through repositories. */
 @Component

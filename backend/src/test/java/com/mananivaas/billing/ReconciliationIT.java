@@ -2,12 +2,6 @@ package com.mananivaas.billing;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.mananivaas.support.AbstractIntegrationTest;
-import com.mananivaas.support.BillingApi;
-import com.mananivaas.support.Fixtures;
-import com.mananivaas.tenancy.Block;
-import com.mananivaas.tenancy.Flat;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,9 +11,17 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MvcResult;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.mananivaas.support.AbstractIntegrationTest;
+import com.mananivaas.support.BillingApi;
+import com.mananivaas.support.Fixtures;
+import com.mananivaas.tenancy.Block;
+import com.mananivaas.tenancy.Flat;
 
 /**
  * M2 exit gate: a 50-flat society reconciles to hand-calculated totals (spec §3 demo figures):

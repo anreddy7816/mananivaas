@@ -1,9 +1,5 @@
 package com.mananivaas.notifications;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mananivaas.common.AppProperties;
-import com.mananivaas.common.ClockConfig;
-import com.mananivaas.receipts.pdf.ReceiptPdfRenderer;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Clock;
@@ -12,12 +8,18 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mananivaas.common.AppProperties;
+import com.mananivaas.common.ClockConfig;
+import com.mananivaas.receipts.pdf.ReceiptPdfRenderer;
 
 /**
  * Delivers outbox events (at least once) with exponential backoff; after {@link #MAX_ATTEMPTS} the

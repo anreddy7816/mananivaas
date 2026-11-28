@@ -1,5 +1,19 @@
 package com.mananivaas.payments;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.mananivaas.audit.AuditService;
 import com.mananivaas.cashbook.CashbookService;
 import com.mananivaas.common.error.ApiException;
@@ -13,18 +27,6 @@ import com.mananivaas.payments.provider.PaymentProvider.SettlementLine;
 import com.mananivaas.payments.provider.PaymentProviders;
 import com.mananivaas.payments.webhook.EventOutcome;
 import com.mananivaas.payments.webhook.EventOutcome.RetryLater;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Records provider settlements (spec §2 reconciliation, §5 cashbook). The provider's settlement is
@@ -53,10 +55,12 @@ public class SettlementService {
     private final CashbookService cashbook;
     private final TenantAccess access;
     private final AuditService audit;
+    private final com.mananivaas.common.PeriodLocks periodLocks;
 
     public SettlementService(SettlementRepository settlements, SettlementItemRepository items, PaymentRepository payments,
                              PaymentReversalRepository reversals, GatewayAccountRepository gateways, PaymentProviders providers,
-                             CashbookService cashbook, TenantAccess access, AuditService audit) {
+                             CashbookService cashbook, TenantAccess access, AuditService audit, com.mananivaas.common.PeriodLocks periodLocks) {
+        this.periodLocks = periodLocks;
         this.settlements = settlements;
         this.items = items;
         this.payments = payments;
@@ -177,7 +181,7 @@ public class SettlementService {
         if (issues.isEmpty()) {
             items.saveAll(planned);
             cashbook.recordSettlement(apartmentId, s.getId(), ga.getClearingAccountId(), s.getAccountId(), s.getFees(), s.getNet(),
-                    s.getSettledOn(), s.getExternalSettlementId());
+                    periodLocks.openDate(apartmentId, s.getSettledOn()), s.getExternalSettlementId());
             s.setOutcome(Settlement.Status.RECORDED, List.of());
             audit.recordAs(null, apartmentId, "SETTLEMENT_RECORDED", "SETTLEMENT", s.getId(), Map.of(
                     "externalSettlementId", s.getExternalSettlementId(), "gross", s.getGross().toPlainString(),

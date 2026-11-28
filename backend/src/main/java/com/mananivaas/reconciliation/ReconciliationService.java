@@ -1,17 +1,5 @@
 package com.mananivaas.reconciliation;
 
-import com.mananivaas.audit.AuditService;
-import com.mananivaas.cashbook.CashbookService;
-import com.mananivaas.cashbook.FinancialAccount;
-import com.mananivaas.common.error.ApiException;
-import com.mananivaas.common.util.Tokens;
-import com.mananivaas.membership.Permission;
-import com.mananivaas.membership.TenantAccess;
-import com.mananivaas.membership.TenantPrincipal;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -23,10 +11,25 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.mananivaas.audit.AuditService;
+import com.mananivaas.cashbook.CashbookService;
+import com.mananivaas.cashbook.FinancialAccount;
+import com.mananivaas.common.error.ApiException;
+import com.mananivaas.common.util.Tokens;
+import com.mananivaas.membership.Permission;
+import com.mananivaas.membership.TenantAccess;
+import com.mananivaas.membership.TenantPrincipal;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
  * Bank statement import and reconciliation (spec §2):

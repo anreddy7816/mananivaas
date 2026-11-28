@@ -1,12 +1,7 @@
 package com.mananivaas.support;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mananivaas.common.security.RateLimiter;
-import com.mananivaas.notifications.OutboundMessage;
-import com.mananivaas.notifications.NotificationConfig.InMemoryNotificationGateway;
-
 import java.util.List;
+
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +17,12 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.PostgreSQLContainer;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mananivaas.common.security.RateLimiter;
+import com.mananivaas.notifications.NotificationConfig.InMemoryNotificationGateway;
+import com.mananivaas.notifications.OutboundMessage;
 
 /**
  * Real PostgreSQL for every integration test (ADR-0005): {@code TEST_DATABASE_URL} if set,

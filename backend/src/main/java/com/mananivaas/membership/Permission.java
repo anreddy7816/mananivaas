@@ -45,7 +45,28 @@ public enum Permission {
     /** Link the society to a provider merchant account (society configuration). */
     GATEWAY_CONFIGURE(APARTMENT_ADMIN),
     /** Settlements, bank statement import, matching and provider event review. */
-    RECONCILE(APARTMENT_ADMIN, TREASURER);
+    RECONCILE(APARTMENT_ADMIN, TREASURER),
+    // ---- M4: expenses, water, statements, exports ----
+    EXPENSE_READ(APARTMENT_ADMIN, TREASURER),
+    /** Create/edit drafts, submit, attach evidence, manage vendors. */
+    EXPENSE_WRITE(APARTMENT_ADMIN, TREASURER),
+    /** Approve or reject submitted expenses (spec §2 roles: administrators approve). */
+    EXPENSE_APPROVE(APARTMENT_ADMIN),
+    EXPENSE_PAY(APARTMENT_ADMIN, TREASURER),
+    /** Reverse an expense payment or void an approved, unpaid expense. */
+    EXPENSE_CORRECT(APARTMENT_ADMIN),
+    /** Expense categories are society configuration. */
+    EXPENSE_CATEGORY_WRITE(APARTMENT_ADMIN),
+    /** Water analytics; residents see approved deliveries only. */
+    WATER_READ(APARTMENT_ADMIN, TREASURER, RESIDENT),
+    /** Published statements, aggregate totals and approved expense details (residents: published only). */
+    STATEMENT_READ(APARTMENT_ADMIN, TREASURER, RESIDENT),
+    /** Preview and lock a month (draft for approval). */
+    STATEMENT_PREPARE(APARTMENT_ADMIN, TREASURER),
+    /** Publish to residents and reopen with a reason. */
+    STATEMENT_PUBLISH(APARTMENT_ADMIN),
+    /** Society-wide CSV/PDF exports (dues, expenses). */
+    EXPORT(APARTMENT_ADMIN, TREASURER);
 
     private final Set<Role> roles;
 

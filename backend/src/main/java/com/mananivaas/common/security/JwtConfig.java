@@ -1,11 +1,11 @@
 package com.mananivaas.common.security;
 
-import com.mananivaas.common.AppProperties;
-import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
@@ -19,6 +19,9 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+
+import com.mananivaas.common.AppProperties;
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
 /** HS256 only; issuer, audience and expiry are validated on every request (ADR-0004). */
 @Configuration

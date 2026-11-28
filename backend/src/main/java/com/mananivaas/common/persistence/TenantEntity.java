@@ -1,9 +1,10 @@
 package com.mananivaas.common.persistence;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.MappedSuperclass;
 import java.time.Instant;
 import java.util.UUID;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.MappedSuperclass;
 
 /** Any row owned by a society. Repositories for subclasses must extend {@link TenantRepository}. */
 @MappedSuperclass

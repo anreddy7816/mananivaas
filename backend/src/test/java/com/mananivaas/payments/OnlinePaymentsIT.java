@@ -4,16 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.mananivaas.notifications.OutboundMessage;
-import com.mananivaas.notifications.OutboxDispatcher;
-import com.mananivaas.payments.provider.MockPaymentProvider;
-import com.mananivaas.payments.provider.PaymentProvider;
-import com.mananivaas.payments.webhook.PaymentJobs;
-import com.mananivaas.payments.webhook.WebhookService;
-import com.mananivaas.support.AbstractIntegrationTest;
-import com.mananivaas.support.BillingApi;
-import com.mananivaas.support.Fixtures;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -28,6 +18,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -36,6 +27,17 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.mananivaas.notifications.OutboundMessage;
+import com.mananivaas.notifications.OutboxDispatcher;
+import com.mananivaas.payments.provider.MockPaymentProvider;
+import com.mananivaas.payments.provider.PaymentProvider;
+import com.mananivaas.payments.webhook.PaymentJobs;
+import com.mananivaas.payments.webhook.WebhookService;
+import com.mananivaas.support.AbstractIntegrationTest;
+import com.mananivaas.support.BillingApi;
+import com.mananivaas.support.Fixtures;
 
 /**
  * M3 exit gate (spec §10/§11): mock provider orders, verified webhooks (duplicate, out-of-order,

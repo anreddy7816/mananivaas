@@ -1,5 +1,10 @@
 package com.mananivaas.tenancy;
 
+import java.time.Instant;
+import java.util.UUID;
+
+import com.mananivaas.common.persistence.BaseEntity;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -7,10 +12,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-import java.time.Instant;
-import java.util.UUID;
-
-import com.mananivaas.common.persistence.BaseEntity;
 
 /** The tenant (a society / residents' welfare association). */
 @Entity
@@ -41,6 +42,10 @@ public class Apartment extends BaseEntity {
     /** When true, the person who recorded a manual payment cannot also confirm it. */
     @Column(name = "payment_maker_checker", nullable = false)
     private boolean paymentMakerChecker = false;
+
+    /** When true, the person who created or submitted an expense cannot approve it. */
+    @Column(name = "expense_maker_checker", nullable = false)
+    private boolean expenseMakerChecker = true;
 
     @Version
     @Column(name = "version", nullable = false)
@@ -88,4 +93,6 @@ public class Apartment extends BaseEntity {
     public void setStatus(Status status) { this.status = status; }
     public boolean isPaymentMakerChecker() { return paymentMakerChecker; }
     public void setPaymentMakerChecker(boolean v) { this.paymentMakerChecker = v; }
+    public boolean isExpenseMakerChecker() { return expenseMakerChecker; }
+    public void setExpenseMakerChecker(boolean v) { this.expenseMakerChecker = v; }
 }

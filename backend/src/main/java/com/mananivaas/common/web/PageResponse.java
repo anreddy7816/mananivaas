@@ -2,6 +2,7 @@ package com.mananivaas.common.web;
 
 import java.util.List;
 import java.util.function.Function;
+
 import org.springframework.data.domain.Page;
 
 public record PageResponse<T>(List<T> items, int page, int size, long totalElements, int totalPages) {

@@ -1,8 +1,9 @@
 package com.mananivaas.common.money;
 
-import com.mananivaas.common.error.ApiException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+
+import com.mananivaas.common.error.ApiException;
 
 /** INR amounts: BigDecimal, scale 2. Calculated dues round HALF_UP (spec §4). Never float/double. */
 public final class Money {

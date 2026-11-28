@@ -3,15 +3,17 @@ package com.mananivaas.payments;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.mananivaas.common.error.ApiException;
-import com.mananivaas.payments.AllocationPlanner.OpenInvoice;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
+
+import com.mananivaas.common.error.ApiException;
+import com.mananivaas.payments.AllocationPlanner.OpenInvoice;
 
 class AllocationPlannerTest {
     private final OpenInvoice sep = inv("INV-000003", "2026-09-10", "2026-09-01", "2500.00");

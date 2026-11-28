@@ -1,15 +1,12 @@
 package com.mananivaas.reporting;
 
-import com.mananivaas.billing.BillingPeriods;
-import com.mananivaas.common.ClockConfig;
-import com.mananivaas.membership.Permission;
-import com.mananivaas.membership.TenantAccess;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +15,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.mananivaas.billing.BillingPeriods;
+import com.mananivaas.common.ClockConfig;
+import com.mananivaas.membership.Permission;
+import com.mananivaas.membership.TenantAccess;
 
 /**
  * Screen 7 summary for admins/treasurers. Every figure is computed from invoices, payments and the
@@ -35,7 +37,8 @@ public class DashboardController {
                             BigDecimal totalOutstanding, BigDecimal advanceCredit, BigDecimal receiptsInPeriod,
                             long pendingConfirmations, BigDecimal pendingAmount, BigDecimal cashBalance,
                             BigDecimal bankBalance, BigDecimal clearingBalance, List<AccountBalance> accounts,
-                            ReconciliationWarnings reconciliation) {
+                            ReconciliationWarnings reconciliation, BigDecimal expensesPaidInPeriod, BigDecimal unpaidCommitments,
+                            long expensesAwaitingApproval) {
     }
 
     /** Items needing a treasurer's attention; counts only, no personal data. */
@@ -101,13 +104,19 @@ public class DashboardController {
                        (SELECT COUNT(*) FROM payment_orders WHERE apartment_id = ? AND status = 'CREATED' AND expires_at < now()) AS orders,
                        (SELECT COUNT(*) FROM payment_reversals WHERE apartment_id = ? AND status = 'PENDING') AS refunds
                 """, apartmentId, apartmentId, apartmentId, apartmentId, apartmentId);
+        Map<String, Object> ex = jdbc.queryForMap("""
+                SELECT (SELECT COALESCE(-SUM(amount), 0) FROM cashbook_entries WHERE apartment_id = ? AND effective_date BETWEEN ? AND ?
+                          AND event_kind IN ('EXPENSE_PAYMENT', 'EXPENSE_PAYMENT_REVERSAL', 'GATEWAY_FEE')) AS paid,
+                       (SELECT COALESCE(SUM(amount - paid_total), 0) FROM expenses WHERE apartment_id = ? AND status IN ('APPROVED', 'PARTIALLY_PAID')) AS unpaid,
+                       (SELECT COUNT(*) FROM expenses WHERE apartment_id = ? AND status = 'SUBMITTED') AS awaiting
+                """, apartmentId, p, end, apartmentId, apartmentId);
         ReconciliationWarnings warnings = new ReconciliationWarnings(((Number) w.get("lines")).longValue(),
                 ((Number) w.get("settlements")).longValue(), ((Number) w.get("events")).longValue(),
                 ((Number) w.get("orders")).longValue(), ((Number) w.get("refunds")).longValue());
         return new Dashboard(p, flats == null ? 0 : flats, ((Number) inv.get("n")).intValue(), dec(inv.get("billed")),
                 dec(inv.get("collected")), dec(inv.get("current_out")), dec(inv.get("arrears")), dec(inv.get("total_out")),
                 dec(pay.get("credit")), dec(receipts), ((Number) pay.get("pending")).longValue(), dec(pay.get("pending_amount")),
-                cash, bank, clearing, accounts, warnings);
+                cash, bank, clearing, accounts, warnings, dec(ex.get("paid")), dec(ex.get("unpaid")), ((Number) ex.get("awaiting")).longValue());
     }
 
     private static BigDecimal sum(List<AccountBalance> accounts, String type) {

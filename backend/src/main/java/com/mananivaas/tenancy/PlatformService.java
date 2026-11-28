@@ -1,13 +1,10 @@
 package com.mananivaas.tenancy;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+
 import org.springframework.data.domain.Sort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -25,6 +22,11 @@ import com.mananivaas.membership.InvitationService;
 import com.mananivaas.membership.Membership;
 import com.mananivaas.membership.MembershipRepository;
 import com.mananivaas.membership.Role;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 /**
  * Platform operations for SUPER_ADMIN. Exposes operational metadata only (name, code, status, flat
@@ -58,9 +60,12 @@ public class PlatformService {
     private final InvitationService invitations;
     private final AuditService audit;
     private final JdbcTemplate jdbc;
+    private final com.mananivaas.expenses.ExpenseSetupService expenseSetup;
 
     public PlatformService(ApartmentRepository apartments, UserRepository users, UserDirectory directory,
-                           MembershipRepository memberships, InvitationService invitations, AuditService audit, JdbcTemplate jdbc) {
+                           MembershipRepository memberships, InvitationService invitations, AuditService audit, JdbcTemplate jdbc,
+                           com.mananivaas.expenses.ExpenseSetupService expenseSetup) {
+        this.expenseSetup = expenseSetup;
         this.apartments = apartments;
         this.users = users;
         this.directory = directory;
@@ -96,6 +101,7 @@ public class PlatformService {
         Apartment a = apartments.save(new Apartment(req.name().trim(), code, req.address(), req.defaultLocale(), actor));
         User admin = directory.findOrCreate(req.adminFullName(), identity, a.getDefaultLocale());
         Membership m = memberships.save(new Membership(a.getId(), admin.getId(), Role.APARTMENT_ADMIN, actor));
+        expenseSetup.createDefaultCategories(a.getId(), actor);
         audit.recordAs(actor, a.getId(), "APARTMENT_CREATED", "APARTMENT", a.getId(), Map.of("code", code, "name", a.getName()));
         audit.recordAs(actor, a.getId(), "MEMBERSHIP_CREATED", "MEMBERSHIP", m.getId(), Map.of("role", Role.APARTMENT_ADMIN.name()));
         invitations.issue(a, m, admin, actor);

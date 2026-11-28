@@ -1,13 +1,15 @@
 package com.mananivaas.tenancy;
 
-import com.mananivaas.common.ClockConfig;
-import com.mananivaas.common.error.ApiException;
-import com.mananivaas.membership.TenantPrincipal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+
 import org.springframework.stereotype.Component;
+
+import com.mananivaas.common.ClockConfig;
+import com.mananivaas.common.error.ApiException;
+import com.mananivaas.membership.TenantPrincipal;
 
 /** Row-level scoping for residents: the flats currently assigned to the caller. */
 @Component

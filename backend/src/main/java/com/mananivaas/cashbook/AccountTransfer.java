@@ -1,13 +1,16 @@
 package com.mananivaas.cashbook;
 
-import com.mananivaas.common.persistence.TenantEntity;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
+
 import org.hibernate.annotations.Immutable;
+
+import com.mananivaas.common.persistence.TenantEntity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 
 /** Movement between two society accounts (e.g. cash deposited to bank). Not income or expense. */
 @Entity

@@ -1,13 +1,15 @@
 package com.mananivaas.common.persistence;
 
+import java.util.UUID;
+
+import org.springframework.data.domain.Persistable;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PostLoad;
 import jakarta.persistence.PostPersist;
 import jakarta.persistence.Transient;
-import java.util.UUID;
-import org.springframework.data.domain.Persistable;
 
 /**
  * UUIDs are assigned in Java so ids are known before insert. {@link Persistable} tells Spring Data

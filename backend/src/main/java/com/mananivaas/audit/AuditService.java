@@ -1,11 +1,5 @@
 package com.mananivaas.audit;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mananivaas.common.security.CurrentUser;
-import com.mananivaas.common.web.CorrelationIdFilter;
-
-import jakarta.persistence.EntityManager;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.util.LinkedHashMap;
@@ -13,10 +7,18 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mananivaas.common.security.CurrentUser;
+import com.mananivaas.common.web.CorrelationIdFilter;
+
+import jakarta.persistence.EntityManager;
 
 /**
  * Append-only audit trail, written in the caller's transaction so the audit row and the change

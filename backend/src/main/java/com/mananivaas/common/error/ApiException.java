@@ -1,6 +1,7 @@
 package com.mananivaas.common.error;
 
 import java.util.List;
+
 import org.springframework.http.HttpStatus;
 
 /** Base for all expected, client-facing errors. {@code code} is stable and documented. */

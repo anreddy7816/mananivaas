@@ -7,17 +7,18 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.mananivaas.identity.User;
-import com.mananivaas.identity.UserRepository;
-import com.mananivaas.support.AbstractIntegrationTest;
-import com.mananivaas.support.Fixtures;
-
 import java.util.List;
 import java.util.Map;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+
+import com.mananivaas.identity.User;
+import com.mananivaas.identity.UserRepository;
+import com.mananivaas.support.AbstractIntegrationTest;
+import com.mananivaas.support.Fixtures;
 
 class MembersIT extends AbstractIntegrationTest {
 

@@ -3,12 +3,14 @@ package com.mananivaas.reconciliation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.mananivaas.common.error.ApiException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
+
+import com.mananivaas.common.error.ApiException;
 
 class BankStatementParserTest {
     static final UUID ACCOUNT = UUID.fromString("00000000-0000-0000-0000-000000000001");

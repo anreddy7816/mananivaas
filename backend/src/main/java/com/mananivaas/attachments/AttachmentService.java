@@ -1,0 +1,183 @@
+package com.mananivaas.attachments;
+
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.mananivaas.audit.AuditService;
+import com.mananivaas.common.error.ApiException;
+import com.mananivaas.common.util.Tokens;
+import com.mananivaas.membership.Permission;
+import com.mananivaas.membership.TenantAccess;
+import com.mananivaas.membership.TenantPrincipal;
+
+/**
+ * Private evidence files (spec §8): PDF/JPEG/PNG only, detected from the file's magic bytes (the
+ * client's content type and extension are ignored), at most 2 MB, SHA-256 stored. Downloads are
+ * authorized per request; residents get only RESIDENTS-visibility files of approved expenses in a
+ * published month (checked by the caller through {@link ResidentVisibility}).
+ */
+@Service
+public class AttachmentService {
+    public static final int MAX_BYTES = 2 * 1024 * 1024;
+
+    public record AttachmentView(UUID id, String fileName, String mime, int sizeBytes, String checksum,
+                                 Attachment.Visibility visibility, Attachment.ScanStatus scanStatus, Instant createdAt) {
+    }
+
+    public record Content(String fileName, String mime, byte[] bytes) {
+    }
+
+    /** Decides whether a resident may see an owner's RESIDENTS-visibility attachments. */
+    public interface ResidentVisibility {
+        boolean visibleToResidents(UUID apartmentId, Attachment.OwnerType ownerType, UUID ownerId);
+    }
+
+    /** Checks that an owner object exists in the tenant (404 otherwise). */
+    public interface OwnerCheck {
+        void requireOwner(UUID apartmentId, Attachment.OwnerType ownerType, UUID ownerId);
+    }
+
+    private final AttachmentRepository attachments;
+    private final JdbcTemplate jdbc;
+    private final TenantAccess access;
+    private final AuditService audit;
+    private final List<ResidentVisibility> residentVisibility;
+    private final List<OwnerCheck> ownerChecks;
+
+    public AttachmentService(AttachmentRepository attachments, JdbcTemplate jdbc, TenantAccess access, AuditService audit,
+                             List<ResidentVisibility> residentVisibility, List<OwnerCheck> ownerChecks) {
+        this.attachments = attachments;
+        this.jdbc = jdbc;
+        this.access = access;
+        this.audit = audit;
+        this.residentVisibility = residentVisibility;
+        this.ownerChecks = ownerChecks;
+    }
+
+    @Transactional
+    public AttachmentView upload(UUID apartmentId, Attachment.OwnerType ownerType, UUID ownerId, String fileName, byte[] bytes,
+                                 Attachment.Visibility visibility) {
+        TenantPrincipal actor = access.require(apartmentId, Permission.EXPENSE_WRITE);
+        ownerChecks.forEach(c -> c.requireOwner(apartmentId, ownerType, ownerId));
+        if (bytes == null || bytes.length == 0) {
+            throw ApiException.unprocessable("FILE_EMPTY", "The file is empty");
+        }
+        if (bytes.length > MAX_BYTES) {
+            throw ApiException.unprocessable("FILE_TOO_LARGE", "Files may be at most 2 MB");
+        }
+        String mime = detectMime(bytes);
+        if (mime == null) {
+            throw ApiException.unprocessable("FILE_TYPE_NOT_ALLOWED", "Only PDF, JPEG and PNG files are accepted");
+        }
+        if (visibility == Attachment.Visibility.RESIDENTS && !actor.can(Permission.EXPENSE_APPROVE)) {
+            throw ApiException.forbidden(); // sharing evidence with residents is an administrator decision
+        }
+        Attachment a = attachments.save(new Attachment(apartmentId, ownerType, ownerId, sanitize(fileName, mime), mime, bytes.length,
+                Tokens.sha256(bytes), visibility == null ? Attachment.Visibility.PRIVATE : visibility, actor.userId()));
+        attachments.saveAndFlush(a);
+        jdbc.update("INSERT INTO attachment_contents (attachment_id, apartment_id, content) VALUES (?, ?, ?)", a.getId(), apartmentId, bytes);
+        audit.record(apartmentId, "ATTACHMENT_ADDED", ownerType.name(), ownerId, Map.of(
+                "attachment", a.getId().toString(), "mime", mime, "size", bytes.length, "visibility", a.getVisibility().name()));
+        return view(a);
+    }
+
+    /** Administrators decide what residents may see (e.g. only a redacted copy). */
+    @Transactional
+    public AttachmentView setVisibility(UUID apartmentId, UUID attachmentId, Attachment.Visibility visibility) {
+        access.require(apartmentId, Permission.EXPENSE_APPROVE);
+        Attachment a = attachments.findByApartmentIdAndId(apartmentId, attachmentId).orElseThrow(() -> ApiException.notFound("ATTACHMENT_NOT_FOUND"));
+        if (a.getVisibility() != visibility) {
+            a.setVisibility(visibility);
+            audit.record(apartmentId, "ATTACHMENT_VISIBILITY_CHANGED", a.getOwnerType().name(), a.getOwnerId(), Map.of(
+                    "attachment", a.getId().toString(), "visibility", visibility.name()));
+            attachments.saveAndFlush(a);
+        }
+        return view(a);
+    }
+
+    @Transactional(readOnly = true)
+    public Content download(UUID apartmentId, UUID attachmentId) {
+        TenantPrincipal p = access.require(apartmentId, Permission.STATEMENT_READ);
+        Attachment a = attachments.findByApartmentIdAndId(apartmentId, attachmentId).orElseThrow(() -> ApiException.notFound("ATTACHMENT_NOT_FOUND"));
+        if (!p.can(Permission.EXPENSE_READ)) {
+            boolean visible = a.getVisibility() == Attachment.Visibility.RESIDENTS
+                    && residentVisibility.stream().anyMatch(v -> v.visibleToResidents(apartmentId, a.getOwnerType(), a.getOwnerId()));
+            if (!visible) {
+                throw ApiException.notFound("ATTACHMENT_NOT_FOUND");
+            }
+        }
+        if (a.getScanStatus() == Attachment.ScanStatus.INFECTED) {
+            throw ApiException.unprocessable("FILE_QUARANTINED", "This file failed a malware scan");
+        }
+        byte[] bytes = jdbc.queryForObject("SELECT content FROM attachment_contents WHERE apartment_id = ? AND attachment_id = ?",
+                byte[].class, apartmentId, attachmentId);
+        return new Content(a.getFileName(), a.getMime(), bytes);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AttachmentView> forOwner(UUID apartmentId, Attachment.OwnerType ownerType, UUID ownerId, boolean residentsOnly) {
+        return attachments.findByApartmentIdAndOwnerTypeAndOwnerIdOrderByCreatedAt(apartmentId, ownerType, ownerId).stream()
+                .filter(a -> !residentsOnly || a.getVisibility() == Attachment.Visibility.RESIDENTS)
+                .map(AttachmentService::view).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, List<AttachmentView>> forOwners(UUID apartmentId, Attachment.OwnerType ownerType, Collection<UUID> ownerIds,
+                                                     boolean residentsOnly) {
+        if (ownerIds.isEmpty()) {
+            return Map.of();
+        }
+        return attachments.findByApartmentIdAndOwnerTypeAndOwnerIdIn(apartmentId, ownerType, ownerIds).stream()
+                .filter(a -> !residentsOnly || a.getVisibility() == Attachment.Visibility.RESIDENTS)
+                .collect(java.util.stream.Collectors.groupingBy(Attachment::getOwnerId,
+                        java.util.stream.Collectors.mapping(AttachmentService::view, java.util.stream.Collectors.toList())));
+    }
+
+    /** Type from content, never from the client: PDF, PNG or JPEG; null otherwise. */
+    static String detectMime(byte[] b) {
+        if (startsWith(b, new byte[]{'%', 'P', 'D', 'F', '-'})) {
+            return "application/pdf";
+        }
+        if (startsWith(b, new byte[]{(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A})) {
+            return "image/png";
+        }
+        if (startsWith(b, new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF})) {
+            return "image/jpeg";
+        }
+        return null;
+    }
+
+    private static boolean startsWith(byte[] b, byte[] prefix) {
+        return b.length >= prefix.length && Arrays.equals(Arrays.copyOf(b, prefix.length), prefix);
+    }
+
+    static String sanitize(String fileName, String mime) {
+        String base = fileName == null ? "file" : fileName.replaceAll(".*[/\\\\]", "").replaceAll("[^A-Za-z0-9._ -]", "_");
+        base = base.replaceAll("\\.[A-Za-z0-9]{1,5}$", "");
+        if (base.isBlank()) {
+            base = "file";
+        }
+        if (base.length() > 100) {
+            base = base.substring(0, 100);
+        }
+        String ext = switch (mime) {
+            case "application/pdf" -> ".pdf";
+            case "image/png" -> ".png";
+            default -> ".jpg";
+        };
+        return base + ext;
+    }
+
+    private static AttachmentView view(Attachment a) {
+        return new AttachmentView(a.getId(), a.getFileName(), a.getMime(), a.getSizeBytes(), a.getChecksum(), a.getVisibility(),
+                a.getScanStatus(), a.getCreatedAt());
+    }
+}

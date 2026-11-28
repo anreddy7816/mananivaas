@@ -2,9 +2,6 @@ package com.mananivaas.receipts;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.mananivaas.receipts.pdf.ReceiptPdfRenderer;
-import com.mananivaas.receipts.pdf.ReceiptPdfRenderer.Line;
-import com.mananivaas.receipts.pdf.ReceiptPdfRenderer.ReceiptDocument;
 import java.awt.image.BufferedImage;
 import java.awt.image.Raster;
 import java.io.File;
@@ -14,13 +11,19 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+
 import javax.imageio.ImageIO;
+
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
+
+import com.mananivaas.receipts.pdf.ReceiptPdfRenderer;
+import com.mananivaas.receipts.pdf.ReceiptPdfRenderer.Line;
+import com.mananivaas.receipts.pdf.ReceiptPdfRenderer.ReceiptDocument;
 
 /**
  * Receipt PDF rendering. Besides content checks, PNG previews are written to

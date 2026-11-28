@@ -1,9 +1,8 @@
 package com.mananivaas.membership;
 
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.util.UUID;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -21,6 +20,9 @@ import com.mananivaas.membership.MemberDtos.CreateMemberRequest;
 import com.mananivaas.membership.MemberDtos.EndAssignmentRequest;
 import com.mananivaas.membership.MemberDtos.MemberResponse;
 import com.mananivaas.membership.MemberDtos.UpdateMemberRequest;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 @RestController
 @RequestMapping("/api/v1/apartments/{apartmentId}")

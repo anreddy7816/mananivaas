@@ -1,5 +1,18 @@
 package com.mananivaas.receipts;
 
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.mananivaas.billing.Invoice;
 import com.mananivaas.billing.InvoiceRepository;
 import com.mananivaas.common.error.ApiException;
@@ -17,17 +30,6 @@ import com.mananivaas.receipts.pdf.ReceiptPdfRenderer;
 import com.mananivaas.tenancy.ApartmentRepository;
 import com.mananivaas.tenancy.FlatLabels;
 import com.mananivaas.tenancy.FlatScope;
-import java.math.BigDecimal;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Receipts: issued in the same transaction as a manual confirmation or a verified online capture,

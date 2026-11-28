@@ -4,12 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Map;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
 import com.mananivaas.common.error.ApiException;
-import com.mananivaas.common.web.Paging;
 
 class PagingTest {
     private static final Map<String, String> WL = Map.of("flatCode", "flatCode");

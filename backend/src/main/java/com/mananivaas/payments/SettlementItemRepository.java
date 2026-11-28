@@ -1,8 +1,9 @@
 package com.mananivaas.payments;
 
-import com.mananivaas.common.persistence.TenantRepository;
 import java.util.List;
 import java.util.UUID;
+
+import com.mananivaas.common.persistence.TenantRepository;
 
 public interface SettlementItemRepository extends TenantRepository<SettlementItem> {
 

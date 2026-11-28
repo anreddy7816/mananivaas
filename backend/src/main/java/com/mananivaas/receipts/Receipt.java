@@ -1,14 +1,16 @@
 package com.mananivaas.receipts;
 
+import java.time.Instant;
+import java.util.UUID;
+
 import com.mananivaas.common.persistence.TenantEntity;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-import java.time.Instant;
-import java.util.UUID;
 
 /**
  * Proof of a confirmed payment, numbered per society. Issued only after manual confirmation or a

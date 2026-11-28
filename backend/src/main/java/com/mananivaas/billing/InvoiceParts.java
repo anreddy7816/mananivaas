@@ -1,13 +1,16 @@
 package com.mananivaas.billing;
 
-import com.mananivaas.common.persistence.TenantEntity;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
+
 import org.hibernate.annotations.Immutable;
+
+import com.mananivaas.common.persistence.TenantEntity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 
 /** Immutable rows that belong to invoices. */
 public final class InvoiceParts {

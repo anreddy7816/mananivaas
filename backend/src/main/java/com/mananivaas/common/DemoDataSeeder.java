@@ -1,12 +1,11 @@
 package com.mananivaas.common;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.math.BigDecimal;
-import java.time.LocalDate;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -29,6 +28,9 @@ import com.mananivaas.tenancy.Block;
 import com.mananivaas.tenancy.BlockRepository;
 import com.mananivaas.tenancy.Flat;
 import com.mananivaas.tenancy.FlatRepository;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 /**
  * Fictional demo data for local development ONLY (profile {@code dev} and

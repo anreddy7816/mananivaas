@@ -3,9 +3,8 @@ package com.mananivaas.audit;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Map;
-import org.junit.jupiter.api.Test;
 
-import com.mananivaas.audit.AuditService;
+import org.junit.jupiter.api.Test;
 
 class AuditRedactionTest {
     @Test

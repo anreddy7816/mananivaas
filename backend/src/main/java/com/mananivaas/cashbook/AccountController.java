@@ -1,14 +1,8 @@
 package com.mananivaas.cashbook;
 
-import com.mananivaas.cashbook.CashbookService.AccountResponse;
-import com.mananivaas.cashbook.CashbookService.CreateAccountRequest;
-import com.mananivaas.cashbook.CashbookService.EntryResponse;
-import com.mananivaas.cashbook.CashbookService.TransferRequest;
-import com.mananivaas.cashbook.CashbookService.TransferResponse;
-import com.mananivaas.common.web.PageResponse;
-import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,6 +12,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.mananivaas.cashbook.CashbookService.AccountResponse;
+import com.mananivaas.cashbook.CashbookService.CreateAccountRequest;
+import com.mananivaas.cashbook.CashbookService.EntryResponse;
+import com.mananivaas.cashbook.CashbookService.TransferRequest;
+import com.mananivaas.cashbook.CashbookService.TransferResponse;
+import com.mananivaas.common.web.PageResponse;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/apartments/{apartmentId}/accounts")

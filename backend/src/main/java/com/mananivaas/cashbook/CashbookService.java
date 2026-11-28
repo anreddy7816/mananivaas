@@ -1,5 +1,19 @@
 package com.mananivaas.cashbook;
 
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.data.domain.Sort;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.mananivaas.audit.AuditService;
 import com.mananivaas.common.ClockConfig;
 import com.mananivaas.common.error.ApiException;
@@ -10,22 +24,11 @@ import com.mananivaas.common.web.Paging;
 import com.mananivaas.membership.Permission;
 import com.mananivaas.membership.TenantAccess;
 import com.mananivaas.membership.TenantPrincipal;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import java.math.BigDecimal;
-import java.time.Clock;
-import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import org.springframework.data.domain.Sort;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Accounts and the append-only cashbook. Cash and bank are tracked per account; balances are the
@@ -64,9 +67,12 @@ public class CashbookService {
     private final AuditService audit;
     private final JdbcTemplate jdbc;
     private final Clock clock;
+    private final com.mananivaas.common.PeriodLocks periodLocks;
 
     public CashbookService(FinancialAccountRepository accounts, CashbookEntryRepository entries, AccountTransferRepository transfers,
-                           DocumentNumbers numbers, TenantAccess access, AuditService audit, JdbcTemplate jdbc, Clock clock) {
+                           DocumentNumbers numbers, TenantAccess access, AuditService audit, JdbcTemplate jdbc, Clock clock,
+                           com.mananivaas.common.PeriodLocks periodLocks) {
+        this.periodLocks = periodLocks;
         this.accounts = accounts;
         this.entries = entries;
         this.transfers = transfers;
@@ -99,6 +105,7 @@ public class CashbookService {
         if (req.openingDate().isAfter(today())) {
             throw ApiException.unprocessable("DATE_IN_FUTURE", "Opening date cannot be in the future");
         }
+        periodLocks.requireOpen(apartmentId, req.openingDate());
         String name = req.name().trim();
         if (accounts.existsByApartmentIdAndName(apartmentId, name)) {
             throw ApiException.conflict("ACCOUNT_EXISTS", "An account with this name already exists");
@@ -124,6 +131,7 @@ public class CashbookService {
         if (req.transferDate().isAfter(today())) {
             throw ApiException.unprocessable("DATE_IN_FUTURE", "Transfer date cannot be in the future");
         }
+        periodLocks.requireOpen(apartmentId, req.transferDate());
         FinancialAccount from = requireAccount(apartmentId, req.fromAccountId());
         FinancialAccount to = requireAccount(apartmentId, req.toAccountId());
         lockAccounts(apartmentId);
@@ -207,6 +215,33 @@ public class CashbookService {
                     CashbookEntry.Kind.SETTLEMENT_OUT, net.negate(), date, null, "Settlement " + description, null));
             entries.save(new CashbookEntry(apartmentId, bankAccountId, CashbookEntry.SourceType.SETTLEMENT, settlementId,
                     CashbookEntry.Kind.SETTLEMENT_IN, net, date, null, "Settlement " + description, null));
+        }
+    }
+
+    /**
+     * Money paid out for an expense ({@code amount} positive; stored negative). Serialized per society with
+     * the account lock and refused if the account would go below zero.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public CashbookEntry recordExpensePayment(UUID apartmentId, UUID accountId, UUID expensePaymentId, BigDecimal amount, LocalDate date,
+                                              String description, UUID actorId) {
+        lockAccounts(apartmentId);
+        if (balance(apartmentId, accountId).compareTo(amount) < 0) {
+            throw ApiException.unprocessable("INSUFFICIENT_BALANCE", "The account balance is lower than the payment amount");
+        }
+        return entries.save(new CashbookEntry(apartmentId, accountId, CashbookEntry.SourceType.EXPENSE_PAYMENT, expensePaymentId,
+                CashbookEntry.Kind.EXPENSE_PAYMENT, amount.negate(), date, null, description, actorId));
+    }
+
+    /** Equal and opposite entry for a reversed expense payment. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void reverseExpensePayment(UUID apartmentId, UUID expensePaymentId, LocalDate date, String description, UUID actorId) {
+        for (CashbookEntry e : entries.findByApartmentIdAndSourceTypeAndSourceId(apartmentId, CashbookEntry.SourceType.EXPENSE_PAYMENT,
+                expensePaymentId)) {
+            if (e.getEventKind() == CashbookEntry.Kind.EXPENSE_PAYMENT) {
+                entries.save(new CashbookEntry(apartmentId, e.getAccountId(), CashbookEntry.SourceType.EXPENSE_PAYMENT, expensePaymentId,
+                        CashbookEntry.Kind.EXPENSE_PAYMENT_REVERSAL, e.getAmount().negate(), date, e.getId(), description, actorId));
+            }
         }
     }
 

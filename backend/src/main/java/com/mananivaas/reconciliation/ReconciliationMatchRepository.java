@@ -1,9 +1,10 @@
 package com.mananivaas.reconciliation;
 
-import com.mananivaas.common.persistence.TenantRepository;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+
+import com.mananivaas.common.persistence.TenantRepository;
 
 public interface ReconciliationMatchRepository extends TenantRepository<ReconciliationMatch> {
 

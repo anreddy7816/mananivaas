@@ -3,10 +3,8 @@ package com.mananivaas.membership;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Set;
-import org.junit.jupiter.api.Test;
 
-import com.mananivaas.membership.Permission;
-import com.mananivaas.membership.Role;
+import org.junit.jupiter.api.Test;
 
 /** Pins the role matrix so changes are deliberate (docs/role-matrix.md). */
 class PermissionTest {

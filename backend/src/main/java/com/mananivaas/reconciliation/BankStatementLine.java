@@ -1,15 +1,17 @@
 package com.mananivaas.reconciliation;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.UUID;
+
 import com.mananivaas.common.persistence.TenantEntity;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.UUID;
 
 /** One bank statement line (signed: credits positive). The fingerprint makes overlapping imports idempotent. */
 @Entity

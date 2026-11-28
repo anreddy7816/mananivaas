@@ -2,6 +2,7 @@ package com.mananivaas.common.persistence;
 
 import java.util.Optional;
 import java.util.UUID;
+
 import org.springframework.data.repository.NoRepositoryBean;
 import org.springframework.data.repository.Repository;
 

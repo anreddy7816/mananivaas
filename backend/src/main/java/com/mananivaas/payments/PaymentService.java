@@ -1,5 +1,23 @@
 package com.mananivaas.payments;
 
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.mananivaas.audit.AuditService;
 import com.mananivaas.billing.Invoice;
 import com.mananivaas.billing.InvoiceRepository;
@@ -22,26 +40,11 @@ import com.mananivaas.tenancy.ApartmentRepository;
 import com.mananivaas.tenancy.FlatLabels;
 import com.mananivaas.tenancy.FlatRepository;
 import com.mananivaas.tenancy.FlatScope;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import java.math.BigDecimal;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Manual (offline) payments: cash, UPI, bank transfer, cheque.
@@ -108,13 +111,15 @@ public class PaymentService {
     private final ReceiptService receiptService;
     private final ReceiptRepository receipts;
     private final PaymentReversalRepository reversals;
+    private final com.mananivaas.common.PeriodLocks periodLocks;
     private final Clock clock;
 
     public PaymentService(PaymentRepository payments, PaymentAllocationRepository allocations, InvoiceRepository invoices,
                           CashbookService cashbook, FlatRepository flats, FlatLabels flatLabels, FlatScope flatScope,
                           ApartmentRepository apartments, DocumentNumbers numbers, IdempotencyService idempotency,
                           TenantAccess access, AuditService audit, ReceiptService receiptService, ReceiptRepository receipts,
-                          PaymentReversalRepository reversals, Clock clock) {
+                          PaymentReversalRepository reversals, com.mananivaas.common.PeriodLocks periodLocks, Clock clock) {
+        this.periodLocks = periodLocks;
         this.receiptService = receiptService;
         this.receipts = receipts;
         this.reversals = reversals;
@@ -167,6 +172,7 @@ public class PaymentService {
         if (req.confirmNow() && !actor.can(Permission.PAYMENT_CONFIRM)) {
             throw ApiException.forbidden();
         }
+        periodLocks.requireOpen(apartmentId, req.paidOn());
         return idempotency.execute(apartmentId, "payments.manual", idempotencyKey, req, PaymentView.class, () -> {
             requireFlat(apartmentId, req.flatId());
             FinancialAccount account = cashbook.requireAccount(apartmentId, req.accountId());
@@ -224,6 +230,7 @@ public class PaymentService {
         if (p.getStatus() != Payment.Status.PENDING_CONFIRMATION) {
             throw ApiException.unprocessable("INVALID_PAYMENT_STATE", "Only pending payments can be confirmed");
         }
+        periodLocks.requireOpen(apartmentId, p.getPaidOn());
         boolean makerChecker = apartments.findById(apartmentId).map(a -> a.isPaymentMakerChecker()).orElse(false);
         if (makerChecker && p.getRecordedBy().equals(actor.userId())) {
             throw ApiException.unprocessable("SELF_CONFIRMATION_NOT_ALLOWED",

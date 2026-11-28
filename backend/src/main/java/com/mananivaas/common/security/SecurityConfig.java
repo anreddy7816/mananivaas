@@ -1,12 +1,8 @@
 package com.mananivaas.common.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mananivaas.common.AppProperties;
-import com.mananivaas.common.error.ProblemFactory;
-
-import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -21,6 +17,12 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mananivaas.common.AppProperties;
+import com.mananivaas.common.error.ProblemFactory;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * Deny by default. CSRF protection is disabled because every non-auth endpoint is bearer-token

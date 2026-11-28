@@ -1,5 +1,17 @@
 package com.mananivaas.payments;
 
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.mananivaas.audit.AuditService;
 import com.mananivaas.cashbook.CashbookEntry;
 import com.mananivaas.cashbook.CashbookService;
@@ -12,16 +24,6 @@ import com.mananivaas.payments.webhook.EventOutcome;
 import com.mananivaas.payments.webhook.EventOutcome.NeedsReview;
 import com.mananivaas.payments.webhook.EventOutcome.RetryLater;
 import com.mananivaas.receipts.ReceiptService;
-import java.math.BigDecimal;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Applies verified provider events to the books. Every handler is idempotent and runs inside the
@@ -41,11 +43,13 @@ public class OnlinePaymentService {
     private final ReceiptService receipts;
     private final DocumentNumbers numbers;
     private final AuditService audit;
+    private final com.mananivaas.common.PeriodLocks periodLocks;
     private final Clock clock;
 
     public OnlinePaymentService(PaymentOrderRepository orders, PaymentRepository payments, PaymentReversalRepository reversals,
                                 PaymentEffects effects, CashbookService cashbook, ReceiptService receipts, DocumentNumbers numbers,
-                                AuditService audit, Clock clock) {
+                                AuditService audit, com.mananivaas.common.PeriodLocks periodLocks, Clock clock) {
+        this.periodLocks = periodLocks;
         this.orders = orders;
         this.payments = payments;
         this.reversals = reversals;
@@ -99,6 +103,7 @@ public class OnlinePaymentService {
         if (paidOn.isAfter(today)) {
             paidOn = today;
         }
+        paidOn = periodLocks.openDate(apartmentId, paidOn); // money already captured: book it in an open month
         Payment p = payments.save(Payment.online(apartmentId, order.getFlatId(), numbers.next(apartmentId, DocumentNumbers.Kind.PAYMENT),
                 order.getAmount(), order.getId(), ga.getProvider(), paymentExt, paidOn, ga.getClearingAccountId(), plan.advance(),
                 order.getCreatedBy(), clock.instant()));

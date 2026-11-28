@@ -1,13 +1,15 @@
 package com.mananivaas.payments;
 
+import java.math.BigDecimal;
+import java.util.UUID;
+
 import com.mananivaas.common.persistence.TenantEntity;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
-import java.math.BigDecimal;
-import java.util.UUID;
 
 /**
  * Part of a payment applied to an invoice. PLANNED while the payment awaits confirmation, APPLIED once

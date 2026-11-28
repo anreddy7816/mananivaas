@@ -1,21 +1,12 @@
 package com.mananivaas.common;
 
-import com.mananivaas.billing.BillingRule;
-import com.mananivaas.billing.BillingRuleService;
-import com.mananivaas.billing.InvoiceService;
-import com.mananivaas.billing.BillingPeriods;
-import com.mananivaas.cashbook.CashbookService;
-import com.mananivaas.cashbook.FinancialAccount;
-import com.mananivaas.payments.GatewayAccountService;
-import com.mananivaas.payments.provider.PaymentProviders;
-import com.mananivaas.payments.Payment;
-import com.mananivaas.payments.PaymentService;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -23,6 +14,17 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.mananivaas.billing.BillingPeriods;
+import com.mananivaas.billing.BillingRule;
+import com.mananivaas.billing.BillingRuleService;
+import com.mananivaas.billing.InvoiceService;
+import com.mananivaas.cashbook.CashbookService;
+import com.mananivaas.cashbook.FinancialAccount;
+import com.mananivaas.payments.GatewayAccountService;
+import com.mananivaas.payments.Payment;
+import com.mananivaas.payments.PaymentService;
+import com.mananivaas.payments.provider.PaymentProviders;
 
 /**
  * Fictional M2 demo figures for the dev seed (spec §3): bank opening ₹65,000, ₹2,500 per flat per month,
@@ -40,10 +42,13 @@ public class DemoBillingSeeder {
     private final PaymentService payments;
     private final GatewayAccountService gateways;
     private final PaymentProviders providers;
+    private final DemoExpenseSeeder expenseSeeder;
     private final Clock clock;
 
     public DemoBillingSeeder(CashbookService cashbook, BillingRuleService rules, InvoiceService invoices,
-                             PaymentService payments, GatewayAccountService gateways, PaymentProviders providers, Clock clock) {
+                             PaymentService payments, GatewayAccountService gateways, PaymentProviders providers,
+                             DemoExpenseSeeder expenseSeeder, Clock clock) {
+        this.expenseSeeder = expenseSeeder;
         this.gateways = gateways;
         this.providers = providers;
         this.cashbook = cashbook;
@@ -93,6 +98,8 @@ public class DemoBillingSeeder {
             actAs(treasurerUserId);
             pay(apartmentId, flatIds.get(44), "2500.00", Payment.Method.UPI, "DEMO" + ref++, bank, curPaidOn, false);
             pay(apartmentId, flatIds.get(45), "5000.00", Payment.Method.CHEQUE, "DEMO" + ref, bank, curPaidOn, false);
+            // M4: last month's expenses (₹87,500 incl. 10 tankers) and this month's pending approvals.
+            expenseSeeder.seed(apartmentId, adminUserId, treasurerUserId, DemoBillingSeeder::actAs, bank, previous, today);
         } finally {
             SecurityContextHolder.clearContext();
         }

@@ -1,15 +1,5 @@
 package com.mananivaas.billing;
 
-import com.mananivaas.audit.AuditService;
-import com.mananivaas.common.ClockConfig;
-import com.mananivaas.common.error.ApiException;
-import com.mananivaas.common.money.Money;
-import com.mananivaas.membership.Permission;
-import com.mananivaas.membership.TenantAccess;
-import com.mananivaas.membership.TenantPrincipal;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -18,9 +8,22 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import com.mananivaas.common.persistence.TenantLocks;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.mananivaas.audit.AuditService;
+import com.mananivaas.common.ClockConfig;
+import com.mananivaas.common.error.ApiException;
+import com.mananivaas.common.money.Money;
+import com.mananivaas.common.persistence.TenantLocks;
+import com.mananivaas.membership.Permission;
+import com.mananivaas.membership.TenantAccess;
+import com.mananivaas.membership.TenantPrincipal;
+
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Effective-dated billing rules. A new rule starts on a month boundary and closes the previous open

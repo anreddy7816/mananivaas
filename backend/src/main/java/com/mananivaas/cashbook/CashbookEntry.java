@@ -1,15 +1,18 @@
 package com.mananivaas.cashbook;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.UUID;
+
+import org.hibernate.annotations.Immutable;
+
 import com.mananivaas.common.persistence.TenantEntity;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.UUID;
-import org.hibernate.annotations.Immutable;
 
 /**
  * One actual money movement on one account. Append-only: Hibernate never updates it and a database
@@ -20,15 +23,16 @@ import org.hibernate.annotations.Immutable;
 @Table(name = "cashbook_entries")
 public class CashbookEntry extends TenantEntity {
 
-    public enum SourceType { ACCOUNT_OPENING, PAYMENT, TRANSFER, REVERSAL, SETTLEMENT }
+    public enum SourceType { ACCOUNT_OPENING, PAYMENT, TRANSFER, REVERSAL, SETTLEMENT, EXPENSE_PAYMENT }
 
     /**
-     * Income: RECEIPT, RECEIPT_REVERSAL, REFUND, CHARGEBACK (negative). Expense: GATEWAY_FEE.
+     * Income: RECEIPT, RECEIPT_REVERSAL, REFUND, CHARGEBACK (negative). Expense: EXPENSE_PAYMENT, EXPENSE_PAYMENT_REVERSAL
+     * (positive), GATEWAY_FEE.
      * Internal movements excluded from income/expense: TRANSFER_*, SETTLEMENT_* (clearing -> bank).
      * Baseline, never income: OPENING_BALANCE.
      */
     public enum Kind { OPENING_BALANCE, RECEIPT, RECEIPT_REVERSAL, TRANSFER_OUT, TRANSFER_IN,
-        REFUND, CHARGEBACK, GATEWAY_FEE, SETTLEMENT_OUT, SETTLEMENT_IN }
+        REFUND, CHARGEBACK, GATEWAY_FEE, SETTLEMENT_OUT, SETTLEMENT_IN, EXPENSE_PAYMENT, EXPENSE_PAYMENT_REVERSAL }
 
     @Column(name = "account_id", nullable = false)
     private UUID accountId;
