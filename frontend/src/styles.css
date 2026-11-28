@@ -163,3 +163,17 @@ tr[aria-selected="true"] { background: var(--c-info-bg); }
 table.compact { width: 100%; max-width: 36rem; border-collapse: collapse; margin-bottom: 1rem; }
 table.compact th { text-align: left; font-weight: normal; padding: 0.4rem 0.5rem 0.4rem 0; border-bottom: 1px solid var(--c-border); }
 table.compact td { padding: 0.4rem 0; border-bottom: 1px solid var(--c-border); }
+
+/* ---- M3: online payment, checkout and reconciliation ---- */
+.check-list { list-style: none; margin: 0; padding: 0; }
+.check-list li + li { border-top: 1px solid var(--c-border); }
+.check { display: flex; align-items: center; gap: .75rem; min-height: 44px; padding: .5rem 0; cursor: pointer; }
+.check input { width: 1.25rem; height: 1.25rem; flex: none; }
+.check > span:first-of-type { flex: 1; }
+.alloc-list { list-style: none; margin: 0; padding: 0; }
+.alloc-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; }
+.checkout { max-width: 32rem; }
+.recon-line { display: grid; gap: .5rem; }
+.recon-line .candidates { list-style: none; margin: 0; padding: 0; }
+.recon-line .candidates li { padding: .25rem 0; }
+.issues { margin: .25rem 0 0; padding-left: 1.25rem; color: var(--c-danger); }

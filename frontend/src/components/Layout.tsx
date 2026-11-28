@@ -74,6 +74,9 @@ export function Layout() {
                       <NavLink to={`${base}/admin/accounts`}>{t('nav.accounts')}</NavLink>
                     </li>
                     <li>
+                      <NavLink to={`${base}/admin/reconciliation`}>{t('nav.reconciliation')}</NavLink>
+                    </li>
+                    <li>
                       <NavLink to={`${base}/admin/billing`}>{t('nav.billing')}</NavLink>
                     </li>
                   </>

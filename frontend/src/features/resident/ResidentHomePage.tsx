@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
-import type { DuesResponse } from '../../api/types';
+import type { DuesResponse, OnlineAvailability } from '../../api/types';
 import { useAuth } from '../../auth/AuthContext';
 import { Empty, ErrorMessage, Loading } from '../../components/common';
 import { useMembership } from '../../components/Layout';
@@ -11,8 +11,8 @@ import { isZero, Money, StatusBadge, useApiBase } from '../billing/shared';
 
 /**
  * Screen 2 (/resident/home): each of the resident's flats with its real dues, oldest due date and arrears,
- * straight from the server (the API returns only the caller's own flats). Online "Pay now" arrives in M3;
- * until then residents pay the society directly and the treasurer records it.
+ * straight from the server (the API returns only the caller's own flats), with "Pay now" when the society
+ * has online payments enabled (M3, mock gateway until a real provider is approved).
  */
 export function ResidentHomePage() {
   const { t, i18n } = useTranslation();
@@ -25,6 +25,12 @@ export function ResidentHomePage() {
     enabled: !!membership && membership.flats.length > 0,
     queryFn: () => api<DuesResponse>(`${base}/dues?size=50`),
   });
+  const availability = useQuery({
+    queryKey: ['online-availability', apartmentId],
+    enabled: !!membership && membership.flats.length > 0,
+    queryFn: () => api<OnlineAvailability>(`${base}/online-payments/availability`),
+  });
+  const online = availability.data?.onlinePaymentsEnabled === true;
   if (!membership || !me) return null;
 
   return (
@@ -55,6 +61,9 @@ export function ResidentHomePage() {
                     {row.oldestDueDate && (<><dt>{t('resident.dueBy')}</dt><dd>{formatDate(row.oldestDueDate, i18n.language)}</dd></>)}
                     {!isZero(row.advanceCredit) && (<><dt>{t('dues.credit')}</dt><dd><Money value={row.advanceCredit} /></dd></>)}
                   </dl>
+                )}
+                {row && !isZero(row.outstanding) && online && (
+                  <Link className="btn btn-primary" to={`/s/${apartmentId}/resident/pay?flat=${f.flatId}`}>{t('resident.payNow')}</Link>
                 )}
               </li>
             );

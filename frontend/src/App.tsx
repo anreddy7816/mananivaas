@@ -23,6 +23,10 @@ const InvoiceDetailPage = lazy(() => import('./features/billing/InvoicesPage').t
 const AccountsPage = lazy(() => import('./features/billing/AccountsPage').then((m) => ({ default: m.AccountsPage })));
 const BillingSettingsPage = lazy(() => import('./features/billing/BillingSettingsPage').then((m) => ({ default: m.BillingSettingsPage })));
 const ResidentPaymentsPage = lazy(() => import('./features/resident/ResidentPaymentsPage').then((m) => ({ default: m.ResidentPaymentsPage })));
+const ResidentPayPage = lazy(() => import('./features/payments/ResidentPayPage').then((m) => ({ default: m.ResidentPayPage })));
+const MockCheckoutPage = lazy(() => import('./features/payments/MockCheckoutPage').then((m) => ({ default: m.MockCheckoutPage })));
+const OrderStatusPage = lazy(() => import('./features/payments/OrderStatusPage').then((m) => ({ default: m.OrderStatusPage })));
+const ReconciliationPage = lazy(() => import('./features/reconciliation/ReconciliationPage').then((m) => ({ default: m.ReconciliationPage })));
 
 function Lazy({ children }: { children: ReactNode }) {
   return <Suspense fallback={<Loading />}>{children}</Suspense>;
@@ -79,6 +83,9 @@ export function AppRoutes() {
           <Route index element={<SocietyIndex />} />
           <Route path="resident/home" element={<ResidentHomePage />} />
           <Route path="resident/payments" element={<Lazy><ResidentPaymentsPage /></Lazy>} />
+          <Route path="resident/pay" element={<Lazy><ResidentPayPage /></Lazy>} />
+          <Route path="resident/pay/checkout/:checkoutRef" element={<Lazy><MockCheckoutPage /></Lazy>} />
+          <Route path="resident/pay/orders/:orderId" element={<Lazy><OrderStatusPage /></Lazy>} />
           <Route path="resident/invoices/:invoiceId" element={<Lazy><InvoiceDetailPage /></Lazy>} />
           <Route path="admin/dashboard" element={<Lazy><DashboardPage /></Lazy>} />
           <Route path="admin/dues" element={<Lazy><DuesPage /></Lazy>} />
@@ -86,6 +93,7 @@ export function AppRoutes() {
           <Route path="admin/invoices" element={<Lazy><InvoicesPage /></Lazy>} />
           <Route path="admin/invoices/:invoiceId" element={<Lazy><InvoiceDetailPage /></Lazy>} />
           <Route path="admin/accounts" element={<Lazy><AccountsPage /></Lazy>} />
+          <Route path="admin/reconciliation" element={<Lazy><ReconciliationPage /></Lazy>} />
           <Route path="admin/billing" element={<Lazy><BillingSettingsPage /></Lazy>} />
           <Route path="admin/flats" element={<FlatsPage />} />
           <Route path="admin/members" element={<MembersPage />} />

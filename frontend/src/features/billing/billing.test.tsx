@@ -25,7 +25,9 @@ const dashboard = {
   period: '2026-11-01', flats: 50, invoicesInPeriod: 50, billedInPeriod: '125000.00', collectedAgainstPeriod: '110000.00',
   outstandingInPeriod: '15000.00', arrears: '7500.00', totalOutstanding: '22500.00', advanceCredit: '5000.00',
   receiptsInPeriod: '115000.00', pendingConfirmations: 2, pendingAmount: '7500.00', cashBalance: '14500.00',
-  bankBalance: '285000.00', accounts: [{ id: 'acc-bank', name: 'SB account', type: 'BANK', balance: '285000.00' }],
+  bankBalance: '285000.00', clearingBalance: '0.00',
+  reconciliation: { unmatchedBankLines: 2, settlementDiscrepancies: 0, paymentEventsNeedingReview: 1, staleOnlineOrders: 0, pendingRefunds: 0 },
+  accounts: [{ id: 'acc-bank', name: 'SB account', type: 'BANK', balance: '285000.00' }],
 };
 
 const dues = {
@@ -100,6 +102,7 @@ describe('billing screens', () => {
     const billed = (await screen.findByText('Billed this month')).closest('.kpi') as HTMLElement;
     expect(within(billed).getByText('₹1,25,000.00')).toBeInTheDocument();
     expect(screen.getByText(/2 payments are waiting for confirmation/)).toBeInTheDocument();
+    expect(screen.getByText('3 item(s) need reconciliation attention')).toBeInTheDocument();
     expect(screen.getAllByText('₹2,85,000.00').length).toBeGreaterThan(0);
   });
 

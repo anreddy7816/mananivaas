@@ -133,8 +133,8 @@ export interface PlatformApartment {
 
 export type InvoiceType = 'MAINTENANCE' | 'ARREARS';
 export type InvoiceStatus = 'ISSUED' | 'PARTIALLY_PAID' | 'PAID';
-export type PaymentMethod = 'CASH' | 'UPI' | 'BANK_TRANSFER' | 'CHEQUE';
-export type PaymentStatus = 'PENDING_CONFIRMATION' | 'CONFIRMED' | 'REJECTED' | 'REVERSED';
+export type PaymentMethod = 'CASH' | 'UPI' | 'BANK_TRANSFER' | 'CHEQUE' | 'ONLINE';
+export type PaymentStatus = 'PENDING_CONFIRMATION' | 'CONFIRMED' | 'REJECTED' | 'REVERSED' | 'PARTIALLY_REFUNDED' | 'REFUNDED';
 export type AllocationStatus = 'PLANNED' | 'APPLIED' | 'VOIDED' | 'REVERSED';
 export type DueStatus = 'PAID' | 'CREDIT' | 'DUE' | 'OVERDUE';
 export type AccountType = 'BANK' | 'CASH' | 'CLEARING';
@@ -253,9 +253,13 @@ export interface Payment {
   accountId: string;
   evidenceNote: string | null;
   unallocatedAmount: string;
+  refundedAmount: string;
   confirmedAt: string | null;
   rejectionReason: string | null;
+  orderId: string | null;
+  provider: string | null;
   allocations: { invoiceId: string; invoiceNumber: string | null; amount: string; status: AllocationStatus }[];
+  receipt: ReceiptRef | null;
 }
 
 export interface CreditApplication {
@@ -278,9 +282,9 @@ export interface Account {
 export interface CashbookEntry {
   id: string;
   accountId: string;
-  sourceType: 'ACCOUNT_OPENING' | 'PAYMENT' | 'TRANSFER';
+  sourceType: 'ACCOUNT_OPENING' | 'PAYMENT' | 'TRANSFER' | 'REVERSAL' | 'SETTLEMENT';
   sourceId: string;
-  eventKind: 'OPENING_BALANCE' | 'RECEIPT' | 'RECEIPT_REVERSAL' | 'TRANSFER_OUT' | 'TRANSFER_IN';
+  eventKind: CashbookKind;
   amount: string;
   effectiveDate: string;
   reversalOf: string | null;
@@ -302,5 +306,184 @@ export interface Dashboard {
   pendingAmount: string;
   cashBalance: string;
   bankBalance: string;
+  clearingBalance: string;
   accounts: { id: string; name: string; type: AccountType; balance: string }[];
+  reconciliation: ReconciliationWarnings;
+}
+
+// ---- M3: online payments, receipts, refunds, settlements, reconciliation ----
+
+export type CashbookKind =
+  | 'OPENING_BALANCE' | 'RECEIPT' | 'RECEIPT_REVERSAL' | 'TRANSFER_OUT' | 'TRANSFER_IN'
+  | 'REFUND' | 'CHARGEBACK' | 'GATEWAY_FEE' | 'SETTLEMENT_OUT' | 'SETTLEMENT_IN';
+
+export type ReceiptStatus = 'ISSUED' | 'PARTIALLY_REFUNDED' | 'REVERSED';
+
+export interface ReceiptRef {
+  id: string;
+  receiptNo: string;
+  status: ReceiptStatus;
+}
+
+export interface ReconciliationWarnings {
+  unmatchedBankLines: number;
+  settlementDiscrepancies: number;
+  paymentEventsNeedingReview: number;
+  staleOnlineOrders: number;
+  pendingRefunds: number;
+}
+
+export interface OnlineAvailability {
+  onlinePaymentsEnabled: boolean;
+  provider: string | null;
+}
+
+export interface AllocationLine {
+  invoiceId: string;
+  number: string;
+  amount: string;
+}
+
+export interface PaymentQuote {
+  flatId: string;
+  payable: string;
+  amount: string;
+  allocations: AllocationLine[];
+}
+
+export type OrderStatus = 'CREATED' | 'PAID' | 'FAILED' | 'EXPIRED';
+
+export interface PaymentOrder {
+  orderId: string;
+  number: string;
+  flatId: string;
+  flatLabel: string;
+  amount: string;
+  currency: 'INR';
+  status: OrderStatus;
+  invoiceIds: string[];
+  createdAt: string;
+  expiresAt: string;
+  paidAt: string | null;
+  failureReason: string | null;
+  checkout: { provider: string; checkoutRef: string } | null;
+  payments: { paymentId: string; paymentNumber: string; amount: string; status: PaymentStatus; receiptId: string | null; receiptNo: string | null }[];
+}
+
+export interface MockCheckout {
+  checkoutRef: string;
+  amount: string;
+  currency: 'INR';
+  expired: boolean;
+}
+
+export interface Reversal {
+  id: string;
+  paymentId: string;
+  type: 'REFUND' | 'CHARGEBACK' | 'MANUAL_REVERSAL';
+  amount: string;
+  status: 'PENDING' | 'PROCESSED' | 'FAILED';
+  externalRef: string | null;
+  reason: string;
+  createdAt: string;
+  processedAt: string | null;
+}
+
+export interface GatewayAccount {
+  id: string;
+  provider: string;
+  merchantRef: string;
+  status: 'PENDING_VERIFICATION' | 'ACTIVE' | 'SUSPENDED';
+  clearingAccountId: string;
+  settlementAccountId: string;
+  createdAt: string;
+}
+
+export interface Settlement {
+  id: string;
+  provider: string;
+  externalSettlementId: string;
+  gross: string;
+  fees: string;
+  refunds: string;
+  net: string;
+  settledOn: string;
+  accountId: string;
+  status: 'RECORDED' | 'DISCREPANCY';
+  issues: string[];
+  items: { kind: 'PAYMENT' | 'REFUND'; paymentId: string | null; reversalId: string | null; amount: string }[];
+}
+
+export interface PaymentEvent {
+  id: string;
+  provider: string;
+  externalEventId: string;
+  eventType: string;
+  source: 'WEBHOOK' | 'RECONCILIATION';
+  status: 'RECEIVED' | 'PROCESSED' | 'IGNORED' | 'RETRY' | 'NEEDS_REVIEW' | 'DEAD';
+  attempts: number;
+  lastError: string | null;
+  receivedAt: string;
+  processedAt: string | null;
+}
+
+export interface BankMapping {
+  dateColumn: string;
+  dateFormat: string;
+  amountColumn?: string;
+  creditColumn?: string;
+  debitColumn?: string;
+  referenceColumn?: string;
+  descriptionColumn?: string;
+}
+
+export interface BankImportPreview {
+  importId: string;
+  accountId: string;
+  fileName: string;
+  status: 'PREVIEWED' | 'COMMITTED';
+  totalRows: number;
+  validRows: number;
+  errorRows: number;
+  duplicateRows: number;
+  lines: { lineNo: number; date: string | null; amount: string | null; reference: string | null; description: string | null;
+    status: 'NEW' | 'DUPLICATE' | 'ERROR'; errors: string[] }[];
+}
+
+export interface BankImportCommit {
+  importId: string;
+  inserted: number;
+  duplicates: number;
+  suggested: number;
+  ambiguous: number;
+  unmatched: number;
+}
+
+export interface MatchCandidate {
+  entryId: string;
+  effectiveDate: string;
+  amount: string;
+  eventKind: CashbookKind;
+  description: string | null;
+  reference: string | null;
+  referenceMatch: boolean;
+}
+
+export interface BankLine {
+  id: string;
+  accountId: string;
+  lineNo: number;
+  date: string;
+  amount: string;
+  reference: string | null;
+  description: string | null;
+  status: 'UNMATCHED' | 'SUGGESTED' | 'AMBIGUOUS' | 'MATCHED' | 'IGNORED';
+  suggestedEntryId: string | null;
+  candidates: MatchCandidate[];
+}
+
+export interface UnmatchedResponse {
+  accountId: string;
+  lines: BankLine[];
+  unmatchedEntries: { id: string; effectiveDate: string; amount: string; eventKind: CashbookKind; description: string | null }[];
 }

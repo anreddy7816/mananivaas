@@ -75,6 +75,28 @@ const TONES: Record<string, BadgeTone> = {
   REJECTED: 'bad',
   REVERSED: 'bad',
   VOIDED: 'muted',
+  // M3
+  PARTIALLY_REFUNDED: 'warn',
+  REFUNDED: 'bad',
+  CREATED: 'warn',
+  FAILED: 'bad',
+  EXPIRED: 'muted',
+  RECORDED: 'ok',
+  DISCREPANCY: 'bad',
+  SUGGESTED: 'info',
+  AMBIGUOUS: 'warn',
+  UNMATCHED: 'warn',
+  MATCHED: 'ok',
+  IGNORED: 'muted',
+  PROCESSED: 'ok',
+  RETRY: 'warn',
+  NEEDS_REVIEW: 'bad',
+  DEAD: 'bad',
+  ACTIVE: 'ok',
+  SUSPENDED: 'bad',
+  NEW: 'info',
+  DUPLICATE: 'muted',
+  ERROR: 'bad',
 };
 
 /** Status chip with a translated label; colour is never the only signal (text is always shown). */

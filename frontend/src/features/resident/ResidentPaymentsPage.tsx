@@ -7,7 +7,8 @@ import type { InvoiceSummary, Page, Payment } from '../../api/types';
 import { Empty, ErrorMessage, Loading, Pager } from '../../components/common';
 import { formatDate } from '../../lib/format';
 import { InvoiceTable } from '../billing/InvoicesPage';
-import { Money, StatusBadge, useApiBase } from '../billing/shared';
+import { isZero, Money, StatusBadge, useApiBase } from '../billing/shared';
+import { ReceiptDownload } from '../payments/ReceiptDownload';
 
 /** Screen 4 (/resident/payments): the resident's own invoices and payments (server-filtered to own flats). */
 export function ResidentPaymentsPage() {
@@ -57,6 +58,13 @@ export function ResidentPaymentsPage() {
                 </p>
                 {p.status === 'PENDING_CONFIRMATION' && <p className="hint">{t('resident.pendingHint')}</p>}
                 {p.status === 'REVERSED' && <p className="hint">{t('resident.reversedHint')} {p.rejectionReason}</p>}
+                {!isZero(p.refundedAmount) && <p className="hint">{t('resident.refundedHint')} <Money value={p.refundedAmount} /></p>}
+                {p.receipt && (
+                  <p>
+                    {t('payments.receipt')} {p.receipt.receiptNo} <StatusBadge status={p.receipt.status} />{' '}
+                    <ReceiptDownload receiptId={p.receipt.id} receiptNo={p.receipt.receiptNo} />
+                  </p>
+                )}
               </li>
             ))}
           </ul>

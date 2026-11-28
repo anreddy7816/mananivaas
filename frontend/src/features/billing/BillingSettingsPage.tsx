@@ -7,6 +7,7 @@ import type { ArrearsResult, BillingRule } from '../../api/types';
 import { Empty, ErrorMessage, Field, Loading, SelectField } from '../../components/common';
 import { isAdmin, useMembership } from '../../components/Layout';
 import { formatPeriod, Money, MONEY_PATTERN, periodStart, todayIst, useApiBase } from './shared';
+import { GatewaySetup } from '../payments/GatewaySetup';
 
 /**
  * Billing settings. Rules are never edited: a new rule starts on the 1st of a month and closes the previous
@@ -65,6 +66,7 @@ export function BillingSettingsPage() {
         </div>
       )}
       <p className="hint">{t('billing.lateFeesOff')}</p>
+      {isAdmin(membership) && <GatewaySetup />}
 
       <div className="grid-2">
         {isAdmin(membership) && <RuleForm />}

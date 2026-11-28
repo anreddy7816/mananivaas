@@ -7,9 +7,10 @@ import type { Page, Payment, PaymentStatus } from '../../api/types';
 import { Empty, ErrorMessage, Field, Loading, Pager, SelectField } from '../../components/common';
 import { isAdmin, useMembership } from '../../components/Layout';
 import { formatDate } from '../../lib/format';
-import { isZero, Money, StatusBadge, useApiBase } from './shared';
+import { isZero, Money, MONEY_PATTERN, StatusBadge, useApiBase, useIdempotencyKey } from './shared';
+import { ReceiptDownload } from '../payments/ReceiptDownload';
 
-const STATUSES: PaymentStatus[] = ['PENDING_CONFIRMATION', 'CONFIRMED', 'REJECTED', 'REVERSED'];
+const STATUSES: PaymentStatus[] = ['PENDING_CONFIRMATION', 'CONFIRMED', 'REJECTED', 'REVERSED', 'PARTIALLY_REFUNDED', 'REFUNDED'];
 
 /** Payments register for staff: confirm or reject pending entries; administrators can reverse confirmed ones. */
 export function PaymentsPage() {
@@ -22,6 +23,8 @@ export function PaymentsPage() {
   const status = (params.get('status') ?? '') as '' | PaymentStatus;
   const [page, setPage] = useState(0);
   const [acting, setActing] = useState<{ payment: Payment; action: 'reject' | 'reverse' } | null>(null);
+  const [refunding, setRefunding] = useState<Payment | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const list = useQuery({
     queryKey: ['payments', apartmentId, status, page],
@@ -48,6 +51,9 @@ export function PaymentsPage() {
       <ErrorMessage error={confirm.error} />
       {acting && <ReasonForm key={acting.payment.id + acting.action} {...acting} onDone={() => { setActing(null); refresh(); }}
                              onCancel={() => setActing(null)} />}
+      {refunding && <RefundForm key={refunding.id} payment={refunding} onCancel={() => setRefunding(null)}
+                                onDone={() => { setRefunding(null); setNotice(t('payments.refundRequested')); refresh(); }} />}
+      {notice && <p className="alert alert-info" role="status">{notice}</p>}
 
       {list.isLoading && <Loading />}
       <ErrorMessage error={list.error} onRetry={() => list.refetch()} />
@@ -86,6 +92,8 @@ export function PaymentsPage() {
                   <td>
                     <StatusBadge status={p.status} />
                     {p.rejectionReason && <span className="hint"> {p.rejectionReason}</span>}
+                    {!isZero(p.refundedAmount) && <span className="hint"> {t('payments.refunded')} <Money value={p.refundedAmount} /></span>}
+                    {p.receipt && <span className="alloc"><ReceiptDownload receiptId={p.receipt.id} receiptNo={p.receipt.receiptNo} /></span>}
                   </td>
                   <td className="actions">
                     {p.status === 'PENDING_CONFIRMATION' && (
@@ -96,7 +104,10 @@ export function PaymentsPage() {
                                 onClick={() => setActing({ payment: p, action: 'reject' })}>{t('payments.reject')}</button>
                       </>
                     )}
-                    {p.status === 'CONFIRMED' && isAdmin(membership) && (
+                    {p.method === 'ONLINE' && (p.status === 'CONFIRMED' || p.status === 'PARTIALLY_REFUNDED') && isAdmin(membership) && (
+                      <button type="button" className="btn btn-danger btn-small" onClick={() => setRefunding(p)}>{t('payments.refund')}</button>
+                    )}
+                    {p.status === 'CONFIRMED' && p.method !== 'ONLINE' && isAdmin(membership) && (
                       <button type="button" className="btn btn-danger btn-small"
                               onClick={() => setActing({ payment: p, action: 'reverse' })}>{t('payments.reverse')}</button>
                     )}
@@ -139,6 +150,42 @@ function ReasonForm({ payment, action, onDone, onCancel }: {
         <button className={`btn ${action === 'reverse' ? 'btn-danger' : 'btn-primary'}`} disabled={!reason.trim() || submit.isPending}>
           {t(action === 'reject' ? 'payments.reject' : 'payments.reverse')}
         </button>
+        <button type="button" className="btn btn-secondary" onClick={onCancel}>{t('app.cancel')}</button>
+      </div>
+    </form>
+  );
+}
+
+/** Administrator refund of an online payment through the provider (retry-safe via Idempotency-Key). */
+function RefundForm({ payment, onDone, onCancel }: { payment: Payment; onDone: () => void; onCancel: () => void }) {
+  const { t } = useTranslation();
+  const base = useApiBase();
+  const [amount, setAmount] = useState('');
+  const [reason, setReason] = useState('');
+  const [key, renewKey] = useIdempotencyKey();
+  const valid = MONEY_PATTERN.test(amount);
+  const submit = useMutation({
+    mutationFn: () =>
+      api(`${base}/payments/${payment.id}/refunds`, {
+        method: 'POST',
+        headers: { 'Idempotency-Key': key() },
+        body: JSON.stringify({ amount, reason: reason.trim() }),
+      }),
+    onSuccess: () => {
+      renewKey();
+      onDone();
+    },
+  });
+  return (
+    <form className="panel" onSubmit={(e: FormEvent) => { e.preventDefault(); if (valid) submit.mutate(); }}>
+      <h2>{t('payments.refundTitle', { number: payment.number })}</h2>
+      <p className="hint">{t('payments.refundHint')}</p>
+      <Field label={t('payments.refundAmount')} inputMode="decimal" value={amount} required
+             error={amount && !valid ? t('payments.amountInvalid') : undefined} onChange={(e) => setAmount(e.target.value.trim())} />
+      <Field label={t('payments.reason')} value={reason} maxLength={500} required onChange={(e) => setReason(e.target.value)} />
+      <ErrorMessage error={submit.error} />
+      <div className="actions">
+        <button className="btn btn-danger" disabled={!valid || !reason.trim() || submit.isPending}>{t('payments.refund')}</button>
         <button type="button" className="btn btn-secondary" onClick={onCancel}>{t('app.cancel')}</button>
       </div>
     </form>

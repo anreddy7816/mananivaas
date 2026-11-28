@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import type { Dashboard } from '../../api/types';
 import { ErrorMessage, Loading } from '../../components/common';
-import { formatPeriod, Money, periodStart, todayIst, useApiBase } from './shared';
+import { formatPeriod, isZero, Money, periodStart, todayIst, useApiBase } from './shared';
 
 /**
  * Screen 7 (/admin/dashboard). Every figure comes from the server, computed from invoices, payments and
@@ -50,6 +50,12 @@ export function DashboardPage() {
               <Link to={`/s/${apartmentId}/admin/payments?status=PENDING_CONFIRMATION`}>{t('dashboard.reviewPending')}</Link>
             </div>
           )}
+          {reconCount(d) > 0 && (
+            <div className="alert alert-warn" role="status">
+              <p>{t('dashboard.reconAlert', { count: reconCount(d) })}</p>
+              <Link to={`/s/${apartmentId}/admin/reconciliation`}>{t('dashboard.reviewRecon')}</Link>
+            </div>
+          )}
           {d.invoicesInPeriod === 0 && (
             <div className="alert alert-info">
               <p>{t('dashboard.noInvoices')}</p>
@@ -66,6 +72,7 @@ export function DashboardPage() {
             <Kpi label={t('dashboard.receipts')} value={d.receiptsInPeriod} />
             <Kpi label={t('dashboard.bank')} value={d.bankBalance} />
             <Kpi label={t('dashboard.cash')} value={d.cashBalance} />
+            {!isZero(d.clearingBalance) && <Kpi label={t('dashboard.clearing')} value={d.clearingBalance} />}
           </dl>
 
           <h2>{t('accounts.title')}</h2>
@@ -106,6 +113,12 @@ export function DashboardPage() {
       )}
     </section>
   );
+}
+
+/** Count of items, not money: plain integer addition is fine here. */
+function reconCount(d: Dashboard): number {
+  const r = d.reconciliation;
+  return r.unmatchedBankLines + r.settlementDiscrepancies + r.paymentEventsNeedingReview + r.staleOnlineOrders + r.pendingRefunds;
 }
 
 function Kpi({ label, value, note }: { label: string; value: string; note?: string }) {
