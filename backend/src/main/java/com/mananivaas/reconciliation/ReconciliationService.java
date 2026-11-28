@@ -255,9 +255,11 @@ public class ReconciliationService {
         }
         List<UUID> ids = req.cashbookEntryIds().stream().distinct().toList();
         Map<UUID, Map<String, Object>> entries = new LinkedHashMap<>();
+        // No row lock needed: cashbook entries are immutable (trigger + insert-only runtime role, ADR-0015) and double
+        // matching is prevented by uq_reconciliation_matches_entry; the bank line itself is locked above.
         for (UUID id : ids) {
             List<Map<String, Object>> rows = jdbc.queryForList(
-                    "SELECT id, account_id, amount, event_kind FROM cashbook_entries WHERE apartment_id = ? AND id = ? FOR SHARE", apartmentId, id);
+                    "SELECT id, account_id, amount, event_kind FROM cashbook_entries WHERE apartment_id = ? AND id = ?", apartmentId, id);
             if (rows.isEmpty()) {
                 throw ApiException.notFound("CASHBOOK_ENTRY_NOT_FOUND");
             }

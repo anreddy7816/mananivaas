@@ -16,9 +16,15 @@ spring:
     properties:
       hibernate:
         jdbc.time_zone: UTC
+  # Separate logins (ADR-0015): Flyway migrates as the schema owner; the application connects as a runtime role that
+  # can only read and write rows. Without DATABASE_MIGRATION_USERNAME both use the same login (local dev only).
   flyway:
     enabled: true
     clean-disabled: true
+    user: ${DATABASE_MIGRATION_USERNAME:${spring.datasource.username}}
+    password: ${DATABASE_MIGRATION_PASSWORD:${spring.datasource.password}}
+    placeholders:
+      appRole: ${DATABASE_APP_ROLE:}
   servlet:
     multipart:
       max-file-size: 2MB

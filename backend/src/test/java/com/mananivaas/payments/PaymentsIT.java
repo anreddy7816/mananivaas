@@ -153,9 +153,15 @@ class PaymentsIT extends AbstractIntegrationTest {
 
     @Test
     void cashbookIsAppendOnlyAtTheDatabase() {
+        // Two layers: the runtime role has no UPDATE/DELETE privilege (ADR-0015) ...
         assertThatThrownBy(() -> jdbc.update("UPDATE cashbook_entries SET amount = 0 WHERE apartment_id = ?", s.id()))
-                .hasMessageContaining("append-only");
+                .rootCause().hasMessageContaining("permission denied");
         assertThatThrownBy(() -> jdbc.update("DELETE FROM cashbook_entries WHERE apartment_id = ?", s.id()))
+                .rootCause().hasMessageContaining("permission denied");
+        // ... and even the owner is stopped by the append-only trigger.
+        assertThatThrownBy(() -> admin().update("UPDATE cashbook_entries SET amount = 0 WHERE apartment_id = ?", s.id()))
+                .hasMessageContaining("append-only");
+        assertThatThrownBy(() -> admin().update("DELETE FROM cashbook_entries WHERE apartment_id = ?", s.id()))
                 .hasMessageContaining("append-only");
     }
 
