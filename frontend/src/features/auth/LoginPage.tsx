@@ -8,6 +8,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { ApiError } from '../../api/client';
 import { Field } from '../../components/common';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
+import { ThemeToggle } from '../../components/ThemeToggle';
 import { homePath } from '../../routes/homePath';
 
 const schema = z.object({
@@ -51,7 +52,10 @@ export function LoginPage() {
       <div className="auth-card">
         <div className="auth-header">
           <h1>{t('app.name')}</h1>
-          <LanguageSwitch />
+          <div className="auth-tools">
+            <ThemeToggle />
+            <LanguageSwitch />
+          </div>
         </div>
         <h2>{t('auth.signIn')}</h2>
         {sessionExpired && <div className="alert alert-warn">{t('auth.sessionExpired')}</div>}
@@ -127,7 +131,10 @@ function SecondStep({ mfaToken, onRestart }: { mfaToken: string; onRestart: () =
       <div className="auth-card">
         <div className="auth-header">
           <h1>{t('app.name')}</h1>
-          <LanguageSwitch />
+          <div className="auth-tools">
+            <ThemeToggle />
+            <LanguageSwitch />
+          </div>
         </div>
         <h2>{t('mfa.signInTitle')}</h2>
         <p>{t(useRecovery ? 'mfa.recoveryHelp' : 'mfa.signInHelp')}</p>

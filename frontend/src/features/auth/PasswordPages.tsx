@@ -5,6 +5,7 @@ import { api, ApiError } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
 import { Field } from '../../components/common';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
+import { ThemeToggle } from '../../components/ThemeToggle';
 
 /** Tokens arrive in the URL fragment (#token=...) so they are never sent to servers or logs. */
 function tokenFromHash(): string {
@@ -19,7 +20,10 @@ function AuthCard({ title, children }: { title: string; children: React.ReactNod
       <div className="auth-card">
         <div className="auth-header">
           <h1>{t('app.name')}</h1>
-          <LanguageSwitch />
+          <div className="auth-tools">
+            <ThemeToggle />
+            <LanguageSwitch />
+          </div>
         </div>
         <h2>{title}</h2>
         {children}

@@ -2,6 +2,7 @@ import { NavLink, Outlet, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthContext';
 import { LanguageSwitch } from './LanguageSwitch';
+import { ThemeToggle } from './ThemeToggle';
 import { OfflineBanner } from './common';
 import type { MembershipView } from '../api/types';
 
@@ -38,6 +39,7 @@ export function Layout() {
           {membership && <span className="society-name">{membership.apartmentName}</span>}
         </div>
         <div className="topbar-actions">
+          <ThemeToggle />
           <LanguageSwitch />
           <button
             type="button"

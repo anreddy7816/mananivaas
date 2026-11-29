@@ -24,6 +24,9 @@
     "en-IN": "English",
     "te-IN": "తెలుగు"
   },
+  "theme": {
+    "dark": "Dark theme"
+  },
   "auth": {
     "signIn": "Sign in",
     "signOut": "Sign out",
