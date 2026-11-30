@@ -20,6 +20,10 @@ import com.mananivaas.tenancy.PlatformService.StatusRequest;
 
 import jakarta.validation.Valid;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "Platform")
 @RestController
 @RequestMapping("/api/v1/platform/apartments")
 public class PlatformController {
@@ -29,6 +33,8 @@ public class PlatformController {
         this.service = service;
     }
 
+    @Operation(summary = "List societies",
+            description = "Sort keys: `name`, `code`, `createdAt` (`key,asc` or `key,desc`); default name.")
     @GetMapping
     public PageResponse<PlatformApartmentResponse> list(@RequestParam(required = false) Integer page,
                                                         @RequestParam(required = false) Integer size,
@@ -36,12 +42,16 @@ public class PlatformController {
         return service.list(page, size, sort);
     }
 
+    @Operation(summary = "Onboard a society",
+            description = "Creates the society and its first administrator membership.")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public PlatformApartmentResponse create(@Valid @RequestBody CreateApartmentRequest req) {
         return service.create(req);
     }
 
+    @Operation(summary = "Suspend or reactivate a society",
+            description = "A suspended society stays readable and exportable.")
     @PatchMapping("/{id}/status")
     public PlatformApartmentResponse status(@PathVariable UUID id, @Valid @RequestBody StatusRequest req) {
         return service.changeStatus(id, req);

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mananivaas.common.openapi.ApiPermission;
 import com.mananivaas.audit.AuditService;
 import com.mananivaas.common.error.ApiException;
 import com.mananivaas.membership.Permission;
@@ -23,6 +24,10 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "Society settings")
 @RestController
 @RequestMapping("/api/v1/apartments/{apartmentId}/settings")
 public class SettingsController {
@@ -54,6 +59,8 @@ public class SettingsController {
         this.audit = audit;
     }
 
+    @Operation(summary = "Get society settings")
+    @ApiPermission(Permission.SETTINGS_READ)
     @GetMapping
     @Transactional(readOnly = true)
     public SettingsResponse get(@PathVariable UUID apartmentId) {
@@ -61,6 +68,9 @@ public class SettingsController {
         return SettingsResponse.of(apartments.findById(apartmentId).orElseThrow(() -> ApiException.notFound("TENANT_NOT_FOUND")));
     }
 
+    @Operation(summary = "Update society settings",
+            description = "Only the fields sent are changed. `version` must match the current one (409 `STALE_VERSION`).")
+    @ApiPermission(Permission.SETTINGS_WRITE)
     @PatchMapping
     @Transactional
     public SettingsResponse patch(@PathVariable UUID apartmentId, @Valid @RequestBody SettingsPatch req) {

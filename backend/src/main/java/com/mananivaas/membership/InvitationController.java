@@ -15,6 +15,11 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "Authentication")
 @RestController
 public class InvitationController {
 
@@ -32,6 +37,9 @@ public class InvitationController {
         this.tokens = tokens;
     }
 
+    @Operation(summary = "Accept an invitation",
+            description = "Signs the user in and sets the refresh cookie.")
+    @SecurityRequirements
     @PostMapping("/api/v1/auth/invite/accept")
     public ResponseEntity<AcceptResponse> accept(@Valid @RequestBody AcceptRequest req, HttpServletRequest http) {
         InvitationService.AcceptResult r = invitations.accept(req.token(), req.password(), http.getRemoteAddr());

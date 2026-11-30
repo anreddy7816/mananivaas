@@ -30,6 +30,10 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "My account")
 @RestController
 @RequestMapping("/api/v1/me")
 public class MeController {
@@ -71,6 +75,7 @@ public class MeController {
         this.clock = clock;
     }
 
+    @Operation(summary = "Get my profile and societies")
     @GetMapping
     @Transactional(readOnly = true)
     public MeResponse me() {
@@ -92,6 +97,8 @@ public class MeController {
                 user.isSuperAdmin(), views, user.isRemindersOptOut(), mfa.status(user.getId()));
     }
 
+    @Operation(summary = "Update my preferences",
+            description = "Only the fields sent are changed.")
     @PatchMapping("/preferences")
     @Transactional
     public MeResponse preferences(@Valid @RequestBody PreferencesRequest req) {

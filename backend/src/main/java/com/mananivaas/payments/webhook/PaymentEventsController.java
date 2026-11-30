@@ -15,12 +15,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mananivaas.common.openapi.ApiPermission;
 import com.mananivaas.audit.AuditService;
 import com.mananivaas.common.error.ApiException;
 import com.mananivaas.membership.Permission;
 import com.mananivaas.membership.TenantAccess;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 /** Provider event review for treasurers/admins: what arrived, what failed, and manual retry of dead letters. */
+@Tag(name = "Payment events")
 @RestController
 @RequestMapping("/api/v1/apartments/{apartmentId}/payment-events")
 public class PaymentEventsController {
@@ -46,6 +51,10 @@ public class PaymentEventsController {
         this.webhooks = webhooks;
     }
 
+    @Operation(summary = "List provider events",
+            description = "Newest first. `status`: `RECEIVED`, `PROCESSED`, `IGNORED`, `RETRY`, `NEEDS_REVIEW` or `DEAD`. "
+                    + "`limit`: default 50, clamped to 1-100.")
+    @ApiPermission(Permission.RECONCILE)
     @GetMapping
     @Transactional(readOnly = true)
     public List<EventView> list(@PathVariable UUID apartmentId, @RequestParam(required = false) String status,
@@ -67,6 +76,9 @@ public class PaymentEventsController {
     }
 
     /** Puts a dead-lettered or reviewed event back in the queue (e.g. after fixing a mapping). */
+    @Operation(summary = "Retry a provider event",
+            description = "For events in `DEAD` or `NEEDS_REVIEW`.")
+    @ApiPermission(Permission.RECONCILE)
     @PostMapping("/{eventId}/retry")
     public Map<String, String> retry(@PathVariable UUID apartmentId, @PathVariable UUID eventId) {
         access.require(apartmentId, Permission.RECONCILE);

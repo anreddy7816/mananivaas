@@ -17,10 +17,16 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mananivaas.common.openapi.ApiPermission;
+import com.mananivaas.membership.Permission;
 import com.mananivaas.common.error.ApiException;
 
 import jakarta.validation.Valid;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "Reconciliation")
 @RestController
 @RequestMapping("/api/v1/apartments/{apartmentId}")
 public class ReconciliationController {
@@ -33,6 +39,9 @@ public class ReconciliationController {
     }
 
     /** Multipart: {@code file} (CSV), {@code accountId}, {@code mapping} (JSON, see BankStatementParser.Mapping). */
+    @Operation(summary = "Upload and preview a bank statement",
+            description = "CSV `file`, with the column `mapping` as a JSON string. Nothing is posted.")
+    @ApiPermission(Permission.RECONCILE)
     @PostMapping(value = "/bank-imports/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public ReconciliationService.PreviewResponse preview(@PathVariable UUID apartmentId, @RequestPart("file") MultipartFile file,
@@ -51,21 +60,29 @@ public class ReconciliationController {
         }
     }
 
+    @Operation(summary = "Get a bank import preview")
+    @ApiPermission(Permission.RECONCILE)
     @GetMapping("/bank-imports/{importId}")
     public ReconciliationService.PreviewResponse get(@PathVariable UUID apartmentId, @PathVariable UUID importId) {
         return service.get(apartmentId, importId);
     }
 
+    @Operation(summary = "Commit a bank import")
+    @ApiPermission(Permission.RECONCILE)
     @PostMapping("/bank-imports/{importId}/commit")
     public ReconciliationService.CommitResponse commit(@PathVariable UUID apartmentId, @PathVariable UUID importId) {
         return service.commit(apartmentId, importId);
     }
 
+    @Operation(summary = "List unmatched items of an account")
+    @ApiPermission(Permission.RECONCILE)
     @GetMapping("/reconciliation/unmatched")
     public ReconciliationService.UnmatchedResponse unmatched(@PathVariable UUID apartmentId, @RequestParam UUID accountId) {
         return service.unmatched(apartmentId, accountId);
     }
 
+    @Operation(summary = "Confirm a match")
+    @ApiPermission(Permission.RECONCILE)
     @PostMapping("/reconciliation/matches")
     @ResponseStatus(HttpStatus.CREATED)
     public ReconciliationService.MatchResponse match(@PathVariable UUID apartmentId,
@@ -73,6 +90,8 @@ public class ReconciliationController {
         return service.confirm(apartmentId, req);
     }
 
+    @Operation(summary = "Ignore a bank statement line")
+    @ApiPermission(Permission.RECONCILE)
     @PostMapping("/reconciliation/lines/{lineId}/ignore")
     public ReconciliationService.MatchResponse ignore(@PathVariable UUID apartmentId, @PathVariable UUID lineId,
                                                       @Valid @RequestBody ReconciliationService.IgnoreRequest req) {

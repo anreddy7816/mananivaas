@@ -11,12 +11,18 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 /**
  * Local development only (profile {@code dev}, and only when no SMTP server is configured so the
  * in-memory gateway is active): lets the platform super admin read messages "sent" in this process,
  * e.g. invitation links for the end-to-end test. It plays the role Mailpit has in Docker Compose.
  * Never present in production profiles.
  */
+@Tag(name = "Development")
 @RestController
 @Profile("dev")
 public class DevMailboxController {
@@ -32,6 +38,10 @@ public class DevMailboxController {
         this.users = users;
     }
 
+    @Operation(summary = "Read in-memory emails",
+            description = "Super admin, `dev` profile and no SMTP server only. Newest first.")
+    @ApiResponse(responseCode = "200", description = "Messages", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "404", description = "`MAILBOX_NOT_AVAILABLE`", content = @Content)
     @GetMapping("/api/v1/dev/mailbox")
     public List<Message> messages(@RequestParam String to) {
         boolean superAdmin = users.findById(CurrentUser.id()).map(u -> u.isSuperAdmin()).orElse(false);

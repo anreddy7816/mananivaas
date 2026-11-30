@@ -16,15 +16,20 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mananivaas.common.openapi.ApiPermission;
 import com.mananivaas.billing.BillingPeriods;
 import com.mananivaas.common.ClockConfig;
 import com.mananivaas.membership.Permission;
 import com.mananivaas.membership.TenantAccess;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 /**
  * Screen 7 summary for admins/treasurers. Every figure is computed from invoices, payments and the
  * cashbook; bank/cash balances come only from cashbook entries (spec §5). No figure is cached or faked.
  */
+@Tag(name = "Dashboard")
 @RestController
 @RequestMapping("/api/v1/apartments/{apartmentId}/dashboard")
 public class DashboardController {
@@ -59,6 +64,9 @@ public class DashboardController {
         this.clock = clock;
     }
 
+    @Operation(summary = "Get the financial summary",
+            description = "`period` is the first day of a month and defaults to the current month in India.")
+    @ApiPermission(Permission.BILLING_READ)
     @GetMapping
     @Transactional(readOnly = true)
     public Dashboard get(@PathVariable UUID apartmentId,

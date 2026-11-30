@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mananivaas.common.openapi.ApiPermission;
+import com.mananivaas.membership.Permission;
 import com.mananivaas.common.web.PageResponse;
 import com.mananivaas.tenancy.FlatService.BlockRequest;
 import com.mananivaas.tenancy.FlatService.BlockResponse;
@@ -24,6 +26,10 @@ import com.mananivaas.tenancy.FlatService.UpdateFlatRequest;
 
 import jakarta.validation.Valid;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "Flats")
 @RestController
 @RequestMapping("/api/v1/apartments/{apartmentId}")
 public class FlatController {
@@ -33,17 +39,25 @@ public class FlatController {
         this.service = service;
     }
 
+    @Operation(summary = "List blocks")
+    @ApiPermission(Permission.FLATS_READ_OWN)
     @GetMapping("/blocks")
     public List<BlockResponse> blocks(@PathVariable UUID apartmentId) {
         return service.listBlocks(apartmentId);
     }
 
+    @Operation(summary = "Create a block")
+    @ApiPermission(Permission.FLATS_WRITE)
     @PostMapping("/blocks")
     @ResponseStatus(HttpStatus.CREATED)
     public BlockResponse createBlock(@PathVariable UUID apartmentId, @Valid @RequestBody BlockRequest req) {
         return service.createBlock(apartmentId, req);
     }
 
+    @Operation(summary = "List flats",
+            description = "Residents see their own flats only. Sort keys: `flatCode`, `createdAt` (`key,asc` or `key,desc`); "
+                    + "default flat code.")
+    @ApiPermission(Permission.FLATS_READ_OWN)
     @GetMapping("/flats")
     public PageResponse<FlatResponse> flats(@PathVariable UUID apartmentId,
                                             @RequestParam(required = false) UUID blockId,
@@ -55,17 +69,24 @@ public class FlatController {
         return service.list(apartmentId, blockId, active, q, page, size, sort);
     }
 
+    @Operation(summary = "Get a flat",
+            description = "Residents: own flats only.")
+    @ApiPermission(Permission.FLATS_READ_OWN)
     @GetMapping("/flats/{flatId}")
     public FlatDetailResponse flat(@PathVariable UUID apartmentId, @PathVariable UUID flatId) {
         return service.get(apartmentId, flatId);
     }
 
+    @Operation(summary = "Create a flat")
+    @ApiPermission(Permission.FLATS_WRITE)
     @PostMapping("/flats")
     @ResponseStatus(HttpStatus.CREATED)
     public FlatResponse create(@PathVariable UUID apartmentId, @Valid @RequestBody CreateFlatRequest req) {
         return service.create(apartmentId, req);
     }
 
+    @Operation(summary = "Update a flat")
+    @ApiPermission(Permission.FLATS_WRITE)
     @PatchMapping("/flats/{flatId}")
     public FlatResponse update(@PathVariable UUID apartmentId, @PathVariable UUID flatId, @Valid @RequestBody UpdateFlatRequest req) {
         return service.update(apartmentId, flatId, req);

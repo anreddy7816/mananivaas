@@ -1,5 +1,6 @@
 package com.mananivaas.payments;
 
+import com.mananivaas.common.openapi.ApiPermission;
 import com.mananivaas.common.error.ApiException;
 import com.mananivaas.membership.Permission;
 import com.mananivaas.membership.TenantAccess;
@@ -22,6 +23,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import io.swagger.v3.oas.annotations.Operation;
 
 /**
  * Two server-side triggers that never trust the browser or the caller with money:
@@ -67,6 +70,11 @@ public class CheckoutReturnController {
         this.clock = clock;
     }
 
+    @Operation(summary = "Report return from provider checkout",
+            description = "Verifies the checkout signature, then fetches the payments from the provider; the browser result "
+                    + "alone never marks money received. Residents: own flats only.",
+            tags = "Online payments")
+    @ApiPermission(Permission.PAYMENT_ORDER_CREATE)
     @PostMapping("/payment-orders/{orderId}/checkout-return")
     public PaymentOrderService.OrderView checkoutReturn(@PathVariable UUID apartmentId, @PathVariable UUID orderId,
                                                         @Valid @RequestBody CheckoutReturn req) {
@@ -83,6 +91,10 @@ public class CheckoutReturnController {
         return orderService.get(apartmentId, orderId);
     }
 
+    @Operation(summary = "Import a provider settlement by id",
+            description = "Fetched from the provider and validated exactly like a settlement webhook.",
+            tags = "Settlements")
+    @ApiPermission(Permission.RECONCILE)
     @PostMapping("/settlements/import")
     public WebhookService.ReceiveResult importSettlement(@PathVariable UUID apartmentId, @Valid @RequestBody SettlementImport req) {
         access.require(apartmentId, Permission.RECONCILE);

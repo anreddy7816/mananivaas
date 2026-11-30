@@ -13,11 +13,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mananivaas.common.openapi.ApiPermission;
 import com.mananivaas.common.web.PageResponse;
 import com.mananivaas.common.web.Paging;
 import com.mananivaas.membership.Permission;
 import com.mananivaas.membership.TenantAccess;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "Audit")
 @RestController
 @RequestMapping("/api/v1/apartments/{apartmentId}/audit-events")
 public class AuditController {
@@ -36,6 +41,9 @@ public class AuditController {
         this.objectMapper = objectMapper;
     }
 
+    @Operation(summary = "List audit events",
+            description = "Newest first.")
+    @ApiPermission(Permission.AUDIT_READ)
     @GetMapping
     public PageResponse<AuditEventResponse> list(@PathVariable UUID apartmentId,
                                                  @RequestParam(required = false) Integer page,

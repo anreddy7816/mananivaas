@@ -17,6 +17,13 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "Authentication")
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
@@ -53,6 +60,12 @@ public class AuthController {
         this.tokens = tokens;
     }
 
+    @Operation(summary = "Log in",
+            description = "Returns tokens and sets the refresh cookie, or `mfaRequired` with an `mfaToken` for `POST "
+                    + "/api/v1/auth/mfa/verify`.")
+    @SecurityRequirements
+    @ApiResponse(responseCode = "200", description = "Signed in, or a second factor is required", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "401", description = "Login failed", content = @Content)
     @PostMapping("/login")
     public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest req, HttpServletRequest http) {
         AuthService.LoginOutcome o = auth.login(req.identifier(), req.password(), http.getRemoteAddr());
@@ -62,6 +75,12 @@ public class AuthController {
         return withCookie(o.tokens());
     }
 
+    @Operation(summary = "Refresh the access token",
+            description = "Uses and rotates the refresh cookie. On 401 the stale cookie is cleared.")
+    @SecurityRequirements
+    @ApiResponse(responseCode = "200", description = "New access token", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "401", description = "Refresh token missing, invalid or expired", content = @Content)
+    @ApiResponse(responseCode = "403", description = "`CSRF_HEADER_MISSING`", content = @Content)
     @PostMapping("/refresh")
     public ResponseEntity<TokenResponse> refresh(
             @CookieValue(name = TokenService.REFRESH_COOKIE, required = false) String refreshToken,
@@ -79,6 +98,11 @@ public class AuthController {
         }
     }
 
+    @Operation(summary = "Log out",
+            description = "Ends the session of the refresh cookie and clears the cookie.")
+    @SecurityRequirements
+    @ApiResponse(responseCode = "204", description = "Logged out", content = @Content)
+    @ApiResponse(responseCode = "403", description = "`CSRF_HEADER_MISSING`", content = @Content)
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(
             @CookieValue(name = TokenService.REFRESH_COOKIE, required = false) String refreshToken,
@@ -88,12 +112,18 @@ public class AuthController {
         return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, tokens.clearedCookie().toString()).build();
     }
 
+    @Operation(summary = "Request a password reset")
+    @SecurityRequirements
+    @ApiResponse(responseCode = "202", description = "Request accepted", content = @Content)
     @PostMapping("/password-reset/request")
     public ResponseEntity<Void> requestReset(@Valid @RequestBody ResetRequest req, HttpServletRequest http) {
         auth.requestPasswordReset(req.identifier(), http.getRemoteAddr());
         return ResponseEntity.accepted().build();
     }
 
+    @Operation(summary = "Set a new password with a reset token")
+    @SecurityRequirements
+    @ApiResponse(responseCode = "204", description = "Password changed", content = @Content)
     @PostMapping("/password-reset/confirm")
     public ResponseEntity<Void> confirmReset(@Valid @RequestBody ResetConfirm req, HttpServletRequest http) {
         auth.confirmPasswordReset(req.token(), req.newPassword(), http.getRemoteAddr());

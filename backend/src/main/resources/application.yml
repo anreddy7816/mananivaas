@@ -76,10 +76,13 @@ app:
     issuer: ${MFA_ISSUER:MyApartment}
 
 springdoc:
+  # Errors are documented by OpenApiConfig; without this every exception handler is copied into every operation.
+  override-with-generic-response: false
+  default-produces-media-type: application/json
   api-docs:
-    enabled: ${OPENAPI_ENABLED:false}
+    enabled: ${OPENAPI_ENABLED:true}
   swagger-ui:
-    enabled: ${OPENAPI_ENABLED:false}
+    enabled: ${OPENAPI_ENABLED:true}
 
 management:
   endpoints:

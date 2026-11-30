@@ -9,7 +9,7 @@ Last updated: 2026-11-28 (M6, partial — see below). Legend: ✅ done and teste
 | Backend unit tests | `./mvnw verify` (Surefire) | **83 passed**, 0 failed (incl. `TotpTest` 5, `ClamdScannerTest` 3) |
 | Backend integration tests (real PostgreSQL 18 local, `TEST_DATABASE_URL`) | `./mvnw verify` (Failsafe) | **96 passed**, 0 failed, all running as the restricted runtime role (incl. `DatabaseRolesIT`, `MfaIT`, `AttachmentScanIT`, `RateLimiterIT`, `ClientIpIT`, `SecuritySweepIT`) |
 | Backend app start (dev profile, demo seed incl. M2–M5) on an empty DB | `java -jar target/*.jar` | Started; health UP; seed complete |
-| OpenAPI export | `GET /v3/api-docs` → `docs/openapi.json` | 115 paths (M1–M6 + MFA + rescan) |
+| OpenAPI export | `GET /v3/api-docs` (dev profile) → `docs/openapi.json` | 115 paths, 134 operations, all documented; contract tested by `OpenApiIT` (2026-11-30: 85 unit + 101 integration tests passed, JDK 21, PostgreSQL 19) |
 | Frontend typecheck | `npm run typecheck` | clean |
 | Frontend unit tests | `npm test` | **25 passed** |
 | Frontend production build | `npm run build` | OK (main 531 kB / 166 kB gzip; Telugu 12 kB gzip loaded on demand; all other screens lazy-loaded) |

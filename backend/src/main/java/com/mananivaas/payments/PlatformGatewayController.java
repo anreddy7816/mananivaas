@@ -15,10 +15,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 /**
  * Platform operator view of provider links (operational metadata only — no society finances, spec §2
  * SUPER_ADMIN) and the verification step that activates a real provider link.
  */
+@Tag(name = "Platform")
 @RestController
 @RequestMapping("/api/v1/platform/gateway-accounts")
 public class PlatformGatewayController {
@@ -41,6 +45,8 @@ public class PlatformGatewayController {
         this.jdbc = jdbc;
     }
 
+    @Operation(summary = "List provider links of all societies",
+            description = "Operational metadata only, no society finances. Pending verification first; at most 200.")
     @GetMapping
     public List<LinkView> list() {
         requireSuperAdmin();
@@ -53,6 +59,7 @@ public class PlatformGatewayController {
                 rs.getTimestamp("verified_at") == null ? null : rs.getTimestamp("verified_at").toInstant()));
     }
 
+    @Operation(summary = "Verify and activate a provider link")
     @PostMapping("/{apartmentId}/{id}/activate")
     public GatewayAccountService.GatewayAccountView activate(@PathVariable UUID apartmentId, @PathVariable UUID id,
                                                              @Valid @RequestBody GatewayAccountService.ActivateRequest req) {

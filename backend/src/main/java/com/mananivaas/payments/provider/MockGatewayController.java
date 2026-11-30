@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mananivaas.common.openapi.ApiPermission;
 import com.mananivaas.common.error.ApiException;
 import com.mananivaas.membership.Permission;
 import com.mananivaas.membership.TenantAccess;
@@ -24,12 +25,16 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 /**
  * Simulates the mock gateway's side for local development and E2E tests: the hosted checkout page's
  * outcome, settlements and disputes. Exists only when {@code app.payments.mock.enabled=true}. Every
  * outcome reaches the application exclusively through a signed webhook, exactly like a real gateway;
  * nothing here writes payments directly.
  */
+@Tag(name = "Mock gateway")
 @RestController
 @ConditionalOnProperty(prefix = "app.payments.mock", name = "enabled", havingValue = "true")
 public class MockGatewayController {
@@ -60,6 +65,8 @@ public class MockGatewayController {
         this.access = access;
     }
 
+    @Operation(summary = "Get a mock checkout")
+    @ApiPermission(Permission.PAYMENT_ORDER_CREATE)
     @GetMapping("/api/v1/apartments/{apartmentId}/mock-gateway/checkout/{checkoutRef}")
     public CheckoutInfo checkout(@PathVariable UUID apartmentId, @PathVariable String checkoutRef) {
         access.require(apartmentId, Permission.PAYMENT_ORDER_CREATE);
@@ -69,6 +76,9 @@ public class MockGatewayController {
     }
 
     /** The payer finishing (or abandoning) hosted checkout. The result is delivered as a signed webhook. */
+    @Operation(summary = "Finish a mock checkout",
+            description = "The outcome is delivered as a signed webhook.")
+    @ApiPermission(Permission.PAYMENT_ORDER_CREATE)
     @PostMapping("/api/v1/apartments/{apartmentId}/mock-gateway/checkout/{checkoutRef}/complete")
     public WebhookService.ReceiveResult complete(@PathVariable UUID apartmentId, @PathVariable String checkoutRef,
                                                  @jakarta.validation.Valid @RequestBody CompleteRequest req) {
@@ -81,6 +91,9 @@ public class MockGatewayController {
         return webhooks.receive(mock.code(), hook.body(), hook.headers());
     }
 
+    @Operation(summary = "Simulate a settlement",
+            description = "`feeBasisPoints` defaults to 200.")
+    @ApiPermission(Permission.RECONCILE)
     @PostMapping("/api/v1/apartments/{apartmentId}/mock-gateway/settle")
     public WebhookService.ReceiveResult settle(@PathVariable UUID apartmentId, @jakarta.validation.Valid @RequestBody SettleRequest req) {
         access.require(apartmentId, Permission.RECONCILE);
@@ -91,6 +104,8 @@ public class MockGatewayController {
         return webhooks.receive(mock.code(), hook.body(), hook.headers());
     }
 
+    @Operation(summary = "Simulate a chargeback")
+    @ApiPermission(Permission.RECONCILE)
     @PostMapping("/api/v1/apartments/{apartmentId}/mock-gateway/payments/{paymentId}/chargeback")
     public WebhookService.ReceiveResult chargeback(@PathVariable UUID apartmentId, @PathVariable UUID paymentId) {
         access.require(apartmentId, Permission.RECONCILE);
